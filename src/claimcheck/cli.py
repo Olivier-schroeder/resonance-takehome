@@ -2,13 +2,18 @@
 
 from pathlib import Path
 
+import polars as pl
 import typer
 
 from claimcheck.clean import clean
+from claimcheck.engine import run, to_frame
 from claimcheck.ingest import RAW_DIR, load_raw
+from claimcheck.prepare import claim_stream
 from claimcheck.quality import errors, render_markdown, run_checks
+from claimcheck.rules import load_rules
 
-REPORTS_DIR = RAW_DIR.parents[1] / "reports"
+PROJECT_DIR = RAW_DIR.parents[1]
+REPORTS_DIR = PROJECT_DIR / "reports"
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -33,3 +38,21 @@ def quality(out: Path = REPORTS_DIR / "data_quality.md") -> None:
         typer.echo(f"ERROR {f.table}: {f.check} ({f.rows} rows)", err=True)
     if failed:
         raise typer.Exit(code=1)
+
+
+@app.command()
+def predict(
+    predictions: Path = PROJECT_DIR / "predictions.csv",
+    details: Path = REPORTS_DIR / "verdicts_to_check.csv",
+) -> None:
+    """Check every claim; write predictions.csv and the detailed verdicts (reasons, fixes)."""
+    verdicts = to_frame(run(claim_stream(clean(load_raw())), load_rules()))
+    to_check = verdicts.filter(pl.col("source") == "to_check").sort("claim_id")
+
+    to_check.select("claim_id", "status", "denial_code").write_csv(predictions)
+    to_check.drop("source", "actual_status", "actual_code").write_csv(details)
+
+    denied = to_check.filter(pl.col("status") == "denied").height
+    review = to_check.filter(pl.col("needs_review")).height
+    typer.echo(f"{to_check.height} claims checked: {denied} predicted denied, {review} for review")
+    typer.echo(f"Written: {predictions} and {details}")

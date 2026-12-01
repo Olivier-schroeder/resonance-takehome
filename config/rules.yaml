@@ -1,0 +1,95 @@
+# Payer rules for the claim check. Every setting cites its source.
+# Change process: a change is proposed (by a person or drafted by the LLM), approved by a person,
+# then re-tested against the claims history before it is used.
+# Sources: data/raw/payers/*.md and data/raw/billing_basics.md.
+
+payers:
+  PY01:
+    name: Northwind Health Plan
+    evv_required:
+      source: "Northwind provider manual 4.2 (Electronic Visit Verification)"
+    authorization_required:
+      source: "Northwind provider manual 4.5 (Prior authorization)"
+    duplicates_denied:
+      source: "Northwind provider manual 6.4 (Duplicate claims)"
+    rounding:
+      method: eight_minute_rule
+      source: "Northwind provider manual 4.3 (Units of service: 8-minute rule)"
+    timely_filing:
+      - effective_from: 2026-01-01
+        days: 30
+        source: "Northwind provider manual 6.1 (Timely filing)"
+      - effective_from: 2026-08-01
+        days: 45
+        source: "Northwind bulletin 2026-07 (Extended timely filing)"
+    modifiers: []
+    daily_unit_max: null
+    billing_increment: null
+    priority:
+      order: [D01, D09, D07, D08, D10, D04, D02, D03, D05, D06]
+      source: "Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed"
+
+  PY02:
+    name: Harbor Medicaid Plan
+    evv_required:
+      source: "Harbor billing guide, Visit verification"
+    authorization_required:
+      source: "Harbor billing guide, Authorizations"
+    duplicates_denied:
+      source: "Harbor billing guide, Duplicates"
+    rounding:
+      method: complete_units_only
+      source: "Harbor billing guide, Visit verification (only complete 15-minute increments)"
+    timely_filing: []  # Harbor billing guide, Filing limits: none for in-state HCBS providers
+    modifiers:
+      - service_code: T1019
+        modifier: U2
+        days: all
+        effective_until: 2026-08-31
+        source: "Harbor billing guide, Modifiers (T1019 needs U2)"
+      - service_code: T1019
+        modifier: U2
+        days: weekdays
+        effective_from: 2026-09-01
+        source: "Harbor notice 2026-08 (weekday T1019 keeps U2)"
+      - service_code: T1019
+        modifier: U3
+        days: weekends
+        effective_from: 2026-09-01
+        source: "Harbor notice 2026-08 (weekend T1019 needs U3)"
+    daily_unit_max:
+      units: 32
+      source: "Harbor billing guide, Daily maximum (32 units per member per day, all services)"
+    billing_increment: null
+    priority:
+      order: [D01, D09, D07, D08, D10, D04, D02, D03, D05, D06]
+      source: "Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed"
+
+  PY03:
+    name: Summit Care Partners
+    evv_required:
+      source: "Summit handbook 9.1"
+    authorization_required:
+      source: "Summit handbook 9.2"
+    duplicates_denied:
+      source: "Summit handbook 9.4"
+    rounding:
+      method: complete_units_only
+      source: "Summit handbook 9.1 (partial units are not billable)"
+    timely_filing:
+      - effective_from: 2026-01-01
+        days: 60
+        source: "Summit handbook 9.3"
+    modifiers: []
+    daily_unit_max: null
+    billing_increment:
+      units: 4
+      effective_from: 2026-07-01
+      documented: false
+      source: >-
+        Not in any document. Inferred from 35 denials with the remark 'Contract amendment 3:
+        services must be billed in whole hours' (handbook 9.5 allows contract-specific
+        requirements). Confirm the amendment with Summit.
+    priority:
+      order: [D01, D07, D08, D10, D09, D04, D02, D03, D05, D06]
+      source: "Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed"
