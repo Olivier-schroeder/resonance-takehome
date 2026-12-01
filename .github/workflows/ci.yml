@@ -17,3 +17,4 @@ jobs:
       - run: uv run mypy
       # Live API tests are never run in CI: no key, no spend.
       - run: uv run pytest -m "not live"
+      - run: uv run claimcheck quality  # exits 1 on any data-quality error
