@@ -23,7 +23,7 @@ It never goes in code, git or logs (see `.env.example`).
 src/resonance_case/   application code
 tests/                pytest tests (tests marked `live` call the real API and are opt-in)
 docs/                 design sketch and notes
-data/                 case input data (not committed)
+data/raw/             synthetic case data pack, as received (read-only)
 case/                 original case pack (not committed)
 DECISIONS.md          log of decisions, trade-offs and corrections while building with AI
 ```

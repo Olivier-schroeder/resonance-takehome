@@ -2,3 +2,4 @@
 *.pdf binary
 *.docx binary
 *.zip binary
+data/raw/** -text

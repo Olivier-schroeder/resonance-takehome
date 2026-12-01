@@ -3,10 +3,12 @@
 .env.*
 !.env.example
 
-# Case materials and client data: not committed until the brief says sharing is fine
+# Case brief and guidance stay out of the repo. The data pack is synthetic and committed
+# (data/raw) so a fresh clone runs; generated outputs are not.
 case/
 data/*
 !data/README.md
+!data/raw/
 
 # Python / tooling
 __pycache__/
