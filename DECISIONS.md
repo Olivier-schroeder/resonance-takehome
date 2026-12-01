@@ -79,6 +79,19 @@ Newest entries at the bottom.
   order-dependent state. A time split exposes drift, which is exactly what a rules system
   facing changing payer rules has to survive.
 
+## 2026-12-01 — What happens to `claims_to_check` on the day
+
+- **Correction: the AI wrote "Resonance scores it" as if it were fact.** The data README only
+  says a `predictions.csv` "lets us compare approaches on the day"; the guidance says nothing
+  about scoring. Olivier asked what happens on the day, which exposed the overstatement.
+  Framing now separates what is stated from what is inferred.
+- **"Never tune on it" made concrete:** no indirect peeking either (e.g. adjusting rules until
+  its predicted denial rate matches the history). Legitimate uses: data-quality checks,
+  pipeline robustness, the live demo.
+- **Known untested areas** to name on the day: 14 corrected claims (frequency 7; none in the
+  history) and dates of service after 20 Oct.
+- **`predictions.csv` will be committed** with the code, so Resonance can compare it directly.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.
