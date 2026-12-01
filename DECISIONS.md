@@ -118,6 +118,12 @@ Newest entries at the bottom.
 - **mypy rejected the toy-frame builders** (`dict` is invariant); used `Mapping`, as mypy
   suggested. **An `assert` guarded the join in library code**; asserts vanish under
   `python -O`, so it raises a `ValueError` instead (flagged by ruff).
+- **A shell edit by the AI broke `cli.py`** (a `sed` replacement turned `"\n"` into a real
+  line break: syntax error). The command chain stopped before the commit, so nothing broken
+  was committed; fixed with a proper edit. Lesson: exact multi-character edits go through the
+  editor tool, not `sed`.
+- **The pre-commit hook caught the generated report ending in two newlines.** Letting the
+  hook patch the file would be undone on every regeneration; the generator was fixed instead.
 - **Open lead for step 2:** 36 D08 denials say "Auth/service mismatch", yet no claim's
   authorization is for another patient, payer or service. Their cause is still unknown.
 
