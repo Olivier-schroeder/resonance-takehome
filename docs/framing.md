@@ -52,13 +52,19 @@ confidently go to a "review" queue. The tool suggests fixes; it never changes or
   walk-forward, to show what each piece adds.
 - **Uncertainty.** Bootstrap confidence intervals; per-code metrics always shown with counts
   (some codes have < 40 cases).
-- **The true holdout is `claims_to_check`.** It has no labels; Resonance scores it, and we never
-  tune on it.
+- **The true holdout is `claims_to_check`.** It has no labels, so we can't measure accuracy on
+  it, and we never tune on it (not even indirectly, e.g. nudging rules until its predicted denial
+  rate matches the history). Resonance can compare our predictions on the day (data README);
+  presumably against outcomes it knows, as it generated the data, but that is not stated. It
+  also has cases the history never shows: 14 corrected claims (frequency 7, handled only per the
+  help article) and dates of service up to 10 Nov (history ends 20 Oct). We name these
+  untested areas in the presentation.
 - **Known ceiling.** 61 denials ("contact payer", "under review") can't be predicted from the
   data: about 1.6% irreducible error.
 - **Business metric.** Dollars that would have been caught before submission. The costly error
   is "predicted paid, actually denied" (lost cash), so we report that error separately.
-- **Deliverable:** `predictions.csv` (`claim_id,status,denial_code`) for the 546 claims to check.
+- **Deliverable:** `predictions.csv` (`claim_id,status,denial_code`) for the 546 claims to check,
+  committed with the code so Resonance can compare it without running anything.
 
 ## 5. Data quality (first-class pipeline step: validate → clean → report)
 | # | Finding | Decision |
