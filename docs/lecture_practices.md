@@ -22,7 +22,7 @@ The "Where in the code" column is filled in as we build.
 | Merges: expect the row count, check it, inspect unmatched keys | Assert row counts after every join; anti-join counts in the data-quality report | |
 | Concatenating tables: columns must match exactly | History and to-check claims stacked into one submission-ordered stream with a `source` column | |
 | Missing values: represent appropriately, decide later | Empty → null; no imputation; missing `auth_id` kept as the D07 signal | |
-| Data leakage | Labels (`status`, `denial_code`, `remark`, `paid_amount`) never used as inputs; time-based split | |
+| Data leakage | Labels (`status`, `denial_code`, `remark`, `paid_amount`) never used as inputs. Learned parts validated walk-forward by month of date of service (no random folds); `claims_to_check` never used for tuning | |
 | Claims case study: define the label for automation | Target = "paid on first submission". A corrected claim (frequency 7) is a rework, like "accepted after the payment was decreased" in the lecture | |
 
 ## Deliberately not used

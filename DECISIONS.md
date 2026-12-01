@@ -57,6 +57,28 @@ Newest entries at the bottom.
   legacy hook id `ruff`). Caught by running `pre-commit autoupdate` and reading the hook
   output; fixed.
 
+## 2026-12-01 — Validation design (challenged by Olivier)
+
+- **Olivier asked why we train on Jun–Aug and test on Sep–Oct**, and whether change over time
+  is a risk. Taking the question apart showed the AI's single split was weak:
+  - It gave one noisy estimate (D05 has only 27 cases, D04 37).
+  - Harbor's weekend U3 rule (from 1 Sep) only ever appeared in the test window.
+  - It never said which date to split on.
+- **New design** (framing §4):
+  1. Headline = full-history replay with document-only rules (nothing fitted, so no leakage).
+  2. Walk-forward, expanding-window validation by month of date of service, only for the few
+     parts learned from outcomes.
+  3. Ablation (documents only → + discovered rules → + learned code order).
+  4. Bootstrap confidence intervals.
+  5. `claims_to_check` as the untouched holdout.
+- **Split on date of service, not submission date.** Checked in the data: the denial rate per
+  month of service is a stable 28–30%; per submission month it runs 17% → 75%, because late
+  submitters are mostly D03 denials. A submission-date split would make test months look
+  different for a reason unrelated to the rules.
+- **Kept a time split, not random folds.** Random folds would leak effective dates and break
+  order-dependent state. A time split exposes drift, which is exactly what a rules system
+  facing changing payer rules has to survive.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.

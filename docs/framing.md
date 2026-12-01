@@ -32,11 +32,28 @@ The LLM goes where the work is about reading text and judgement is needed:
 confidently go to a "review" queue. The tool suggests fixes; it never changes or submits a claim.
 
 ## 4. What good looks like (testing)
-- **Replay the history in submission order** through the engine. Report accuracy on paid vs
-  denied and on the denial code, the confusion matrix and precision/recall per code. Then look
-  at the claims it gets wrong.
-- **Honest validation.** Anything learned from the history (which code the payer reports when
-  several rules break, the hidden rules) is fitted on Jun–Aug and tested on Sep–Oct.
+- **Headline: replay the whole history (3,830 claims) in submission order with document-only
+  rules.** Rules taken from manuals and bulletins are not fitted to outcomes, so the whole
+  history is fair test data. Report accuracy on paid vs denied and on the denial code, the
+  confusion matrix and precision/recall per code. Then look at the claims it gets wrong.
+- **Walk-forward validation for anything learned from outcomes.** Learned parts: which code
+  the payer reports when several rules break, the undocumented rules, and small judgement calls.
+  Expanding window by month of **date of service**: train Jun → test Jul; Jun–Jul → Aug;
+  Jun–Aug → Sep; Jun–Sep → Oct. That gives four estimates instead of one, and shows whether
+  accuracy holds when rules change.
+  - Why by time, not random: random folds would leak (e.g. learn Summit's 1 Jul effective date
+    from neighbouring claims) and break order-dependent state (authorization drawdown,
+    duplicates). A time split exposes drift instead of hiding it.
+  - Why date of service, not submission date: the denial rate per month of service is stable
+    (28–30%); by submission month it jumps from 17% to 75%, because late submissions are mostly
+    late-filing (D03) denials. Payer rules also take effect by date of service. The running
+    state is still computed over the full submission-ordered stream.
+- **Ablation.** Documents only → + discovered rules → + learned code order, each measured
+  walk-forward, to show what each piece adds.
+- **Uncertainty.** Bootstrap confidence intervals; per-code metrics always shown with counts
+  (some codes have < 40 cases).
+- **The true holdout is `claims_to_check`.** It has no labels; Resonance scores it, and we never
+  tune on it.
 - **Known ceiling.** 61 denials ("contact payer", "under review") can't be predicted from the
   data: about 1.6% irreducible error.
 - **Business metric.** Dollars that would have been caught before submission. The costly error

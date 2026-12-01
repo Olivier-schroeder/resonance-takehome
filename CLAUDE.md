@@ -39,8 +39,9 @@ Framing: `docs/framing.md`. Decisions and corrections: `DECISIONS.md`.
 - Joins: state the expected row count before every join and assert it after; count unmatched
   keys (anti-join).
 - No leakage: `status`, `paid_amount`, `denial_code` and `remark` exist only after adjudication.
-  They are labels, never inputs. Anything learned from the history is fitted on Jun–Aug and
-  tested on Sep–Oct.
+  They are labels, never inputs. Document-only rules are scored on the full history; anything
+  learned from outcomes is validated walk-forward (expanding window by month of date of
+  service), never with random folds. `claims_to_check` is never used for tuning.
 - Develop and test on small toy data frames that cover the edge cases.
 
 ## Commands
