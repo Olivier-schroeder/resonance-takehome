@@ -12,6 +12,7 @@ uv run pytest -m "not live"  # tests (no API calls)
 uv run ruff check            # lint
 uv run ruff format           # format
 uv run mypy                  # type check
+uv run pre-commit install    # once: run all checks before every commit
 ```
 
 The Anthropic API key is read from the `ANTHROPIC_API_KEY` environment variable only.

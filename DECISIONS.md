@@ -40,6 +40,23 @@ Newest entries at the bottom.
 - **Commit the synthetic data** (`data/raw`) so a fresh clone runs. The guidance allows it;
   the case brief and guidance PDF stay out.
 
+## 2026-12-01 — Working agreement and lecture practices
+
+- **`CLAUDE.md` in the repo** holds the working agreement and conventions, so every Claude Code
+  session follows them (the guidance invites sharing it).
+- **Data wrangling follows Fundamentals of Data Science, Lecture 2** where it fits; the mapping
+  of used and deliberately skipped practices is in `docs/lecture_practices.md`.
+- **Git: branch per step → PR → Olivier reviews → merge**, the lecture workflow. This reverses
+  the AI's earlier advice to commit straight to `main` "because it's a solo project". A PR per
+  step gives a natural review point for "understand every line we ship" and a visible history
+  of how the build progressed.
+- **Pre-commit hooks plus CI** (lecture: hooks catch errors before the commit, Actions catch
+  them for every push, whoever pushes). The hooks exclude `data/raw`: an end-of-file or
+  whitespace "fix" would silently alter the immutable raw data.
+- **Hook versions came from the AI's memory and were out of date** (ruff v0.8 vs v0.17,
+  legacy hook id `ruff`). Caught by running `pre-commit autoupdate` and reading the hook
+  output; fixed.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.
