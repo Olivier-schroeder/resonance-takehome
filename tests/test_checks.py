@@ -116,4 +116,7 @@ def test_d06_harbor_daily_maximum() -> None:
     failure = checks.daily_max_exceeded(c, HARBOR, paid_today=25)
     assert failure is not None
     assert failure.fix == "Bill at most 7 units for this date."
+    alone = checks.daily_max_exceeded(claim(payer="PY02", units=36), HARBOR, paid_today=0)
+    assert alone is not None
+    assert alone.reason == "Bills 36 units in one day; the daily maximum is 32."
     assert checks.daily_max_exceeded(claim(), NORTHWIND, paid_today=99) is None  # no cap

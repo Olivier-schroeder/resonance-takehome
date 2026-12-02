@@ -228,10 +228,11 @@ def daily_max_exceeded(claim: Claim, rules: PayerRules, paid_today: int) -> Fail
     if cap is None or paid_today + claim.units <= cap.units:
         return None
     room = max(cap.units - paid_today, 0)
-    return Failure(
-        "D06",
-        f"Member already has {paid_today} paid units on {claim.date_of_service}; "
-        f"the daily maximum is {cap.units}.",
-        f"Bill at most {room} units for this date.",
-        cap.source,
-    )
+    if paid_today == 0:
+        reason = f"Bills {claim.units} units in one day; the daily maximum is {cap.units}."
+    else:
+        reason = (
+            f"Member already has {paid_today} paid units on {claim.date_of_service}; with "
+            f"{claim.units} more, the daily maximum of {cap.units} is exceeded."
+        )
+    return Failure("D06", reason, f"Bill at most {room} units for this date.", cap.source)
