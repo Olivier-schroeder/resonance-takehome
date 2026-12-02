@@ -1,0 +1,69 @@
+{
+  "cache_key": "9aeec15400a321d4",
+  "model": "claude-opus-5-5",
+  "prompt_version": "2026-12-02.1",
+  "document_name": "PY03_summit_contract_amendment_3.md",
+  "created_at": "2026-12-02T18:01:08+00:00",
+  "input_tokens": 3946,
+  "output_tokens": 880,
+  "proposal": {
+    "proposed_rules": {
+      "name": "Summit Care Partners",
+      "evv_required": {
+        "source": "Summit handbook 9.1"
+      },
+      "authorization_required": {
+        "source": "Summit handbook 9.2"
+      },
+      "duplicates_denied": {
+        "source": "Summit handbook 9.4"
+      },
+      "rounding": {
+        "method": "complete_units_only",
+        "source": "Summit handbook 9.1 (partial units are not billable)"
+      },
+      "timely_filing": [
+        {
+          "effective_from": "2026-01-01",
+          "days": 60,
+          "source": "Summit handbook 9.3"
+        }
+      ],
+      "modifiers": [],
+      "daily_unit_max": null,
+      "billing_increment": {
+        "units": 4,
+        "effective_from": "2026-07-01",
+        "documented": true,
+        "source": "PY03_summit_contract_amendment_3.md (Network Provider Agreement, Amendment 3: Billing increments for in-home services)"
+      },
+      "priority": {
+        "order": [
+          "D01",
+          "D07",
+          "D08",
+          "D10",
+          "D09",
+          "D04",
+          "D02",
+          "D03",
+          "D05",
+          "D06"
+        ],
+        "source": "Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed"
+      }
+    },
+    "changes": [
+      "The whole-hour billing rule (units must be a multiple of 4, for dates of service on or after 1 July 2026) is now confirmed by Summit's Contract Amendment 3, so it is marked as documented and its source now cites the amendment instead of inferred denials; the unit multiple and start date are unchanged."
+    ],
+    "quotes": [
+      "Effective for dates of service on or after **1 July 2026**, in-home services (T1019, T1005 and S5125) must be billed in whole hours.",
+      "A claim must bill a multiple of four 15-minute units.",
+      "Claims billing any other number of units will be denied."
+    ],
+    "open_questions": [
+      "The amendment limits the whole-hour rule to in-home services T1019, T1005 and S5125, but the checker's billing increment setting has no service-code scope and applies to every Summit claim. If the agency bills Summit for any other service codes, those claims could be wrongly flagged; confirm whether other codes are billed to Summit or whether the rule needs a service-code limit.",
+      "The amendment does not say whether 'a multiple of four' units is checked per claim line, per visit or per day when a claim has several lines or visits on the same date; confirm with Summit how the multiple is measured."
+    ]
+  }
+}

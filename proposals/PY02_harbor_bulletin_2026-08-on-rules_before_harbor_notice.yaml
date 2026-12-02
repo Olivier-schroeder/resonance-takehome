@@ -1,0 +1,58 @@
+payer_id: PY02
+document: PY02_harbor_bulletin_2026-08.md
+rules_file: config/demo/rules_before_harbor_notice.yaml
+status: needs approval
+model: claude-opus-5-5
+requested_model: claude-opus-5-5
+prompt_version: 2026-12-02.1
+cache_key: 9fea8547ed92ecd9
+checks_passed: true
+base_rules_hash: dd7d16d9fdb5eb8d
+proposed_rules:
+  name: Harbor Medicaid Plan
+  evv_required:
+    source: Harbor billing guide, Visit verification
+  authorization_required:
+    source: Harbor billing guide, Authorizations
+  duplicates_denied:
+    source: Harbor billing guide, Duplicates
+  rounding:
+    method: complete_units_only
+    source: Harbor billing guide, Visit verification (only complete 15-minute increments)
+  timely_filing: []
+  modifiers:
+    - service_code: T1019
+      modifier: U2
+      days: all
+      effective_from: null
+      effective_until: '2026-08-31'
+      source: Harbor billing guide, Modifiers (T1019 needs U2); ended 31 Aug 2026 by PY02_harbor_bulletin_2026-08.md, Weekend personal care modifier
+    - service_code: T1019
+      modifier: U2
+      days: weekdays
+      effective_from: '2026-09-01'
+      effective_until: null
+      source: PY02_harbor_bulletin_2026-08.md, Weekend personal care modifier
+    - service_code: T1019
+      modifier: U3
+      days: weekends
+      effective_from: '2026-09-01'
+      effective_until: null
+      source: PY02_harbor_bulletin_2026-08.md, Weekend personal care modifier
+  daily_unit_max:
+    units: 32
+    source: Harbor billing guide, Daily maximum (32 units per member per day, all services)
+  billing_increment: null
+  priority:
+    order:
+      - D01
+      - D09
+      - D07
+      - D08
+      - D10
+      - D04
+      - D02
+      - D03
+      - D05
+      - D06
+    source: Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed
