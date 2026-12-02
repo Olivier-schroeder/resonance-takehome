@@ -43,6 +43,28 @@ uv run pre-commit install    # once: run all checks before every commit
 The Anthropic API key is read from the `ANTHROPIC_API_KEY` environment variable only.
 It never goes in code, git or logs (see `.env.example`).
 
+## Keeping the rules up to date: the LLM step
+
+The only LLM call in the project is in [`drafting.py`](src/claimcheck/drafting.py): when a payer
+issues a bulletin, the LLM (Claude Opus 5.5) drafts the change to that payer's settings in
+`config/rules.yaml`. It writes *settings within a fixed schema*, never code, and never decides a
+claim. Plain code ([`review.py`](src/claimcheck/review.py)) then checks the proposal: every quoted
+sentence must appear in the document, locked settings (the learned priority order) must not change,
+no two rules may apply on the same date, and the engine replays the history to show the effect on
+real claims. A person approves before anything changes.
+
+```bash
+# The rules as they stood before Harbor's weekend-U3 notice; the notice arrives:
+uv run claimcheck draft-rule data/raw/payers/PY02_harbor_bulletin_2026-08.md --payer PY02 \
+  --rules config/demo/rules_before_harbor_notice.yaml
+uv run claimcheck approve proposals/<proposal>.yaml --by "<name>"   # a person decides
+uv run claimcheck eval-drafting   # four documents with a known right answer
+```
+
+LLM answers are saved in `proposals/llm_cache/` (keyed by model, prompt, document and rules), so
+these commands run offline and free after the first call. `--refresh` asks again. Tests that call
+the real API run only with `CLAIMCHECK_LIVE=1`.
+
 ## Pipeline so far
 
 | Step | Module | What it does |
@@ -56,6 +78,9 @@ It never goes in code, git or logs (see `.env.example`).
 | Engine | `engine.py` | Runs every check, predicts the payer's top-priority code, keeps running totals (duplicates, authorization units, daily maximum) |
 | Priority | `precedence.py` | Learns each payer's reporting order from past denials (head-to-head counts) |
 | Evaluate | `evaluate.py` | Walk-forward by month, ablation (V1-V3), bootstrap CIs, per-code precision/recall, errors in dollars |
+| Draft (LLM) | `drafting.py` | The only LLM call: payer document -> proposed payer rules, quotes, open questions; cached |
+| Review | `review.py` | Plain-code checks (quotes, locked settings, no overlap), diff, impact replay, human approval |
+| Evaluate the LLM | `drafting_eval.py` | Four documents with a known right answer, compared by behaviour |
 
 Outputs: [`predictions.csv`](predictions.csv) (`claim_id,status,denial_code`) and
 [`reports/verdicts_to_check.csv`](reports/verdicts_to_check.csv) (all failed rules, reasons,

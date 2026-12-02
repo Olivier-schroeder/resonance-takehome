@@ -208,6 +208,44 @@ known: drift, visible by design), a few code-order cases in early folds.
 - **A function named `test_claims` in library code** would be collected by pytest if a test
   imported it; renamed `claims_in_month`.
 
+## 2026-12-02 — Step 4: LLM drafts rule changes, a person approves
+
+**Design (approved after Olivier asked what the LLM really does):** the LLM translates a payer
+document into the structured settings the engine runs on. It writes *data within a schema*, not
+code, and decides nothing. Reasons: a billing expert can review a settings change ("45 days
+from 1 Aug"), an engineer is needed for code; a settings error is bounded by tested logic, a
+code error is not; bulletins are frequent, new kinds of rules are rare (those get code via a
+reviewed PR, as this project was built).
+- **One file holds the LLM** (`drafting.py`): Claude Opus 5.5 (few calls, correctness matters,
+  cents per call), structured output in the engine's own `PayerRules` schema, effort `medium`,
+  server-side refusal fallback on; a refusal or truncated answer fails closed.
+- **Plain-code checks** (`review.py`): quotes must appear word for word in the document; the
+  name and learned priority order are locked; exactly one modifier rule and filing period on any
+  date (catches the naive "add a U3 rule" answer that leaves two rules on weekends); then an
+  impact replay on real claims. Only a passing proposal can be approved.
+- **Approval** writes only the changed settings into the rules file it was drafted against,
+  keeps comments and quoting, re-validates the whole file (restores it on failure), records who
+  approved, and refuses stale proposals (the payer's rules changed since the draft).
+- **Every answer is cached** by model, prompt version, document and rules: the demo and tests
+  run offline; nothing is paid twice.
+- **Evaluation of the LLM step:** four documents with a known right answer: the two real
+  bulletins (starting from the rules before each), a Summit amendment and a no-change notice
+  (both test documents written for this project, labelled as such). Compared by behaviour
+  (required modifier and filing limit on every service and date), so equivalent wording counts.
+- **Demo:** `config/demo/rules_before_harbor_notice.yaml` (rules before the weekend-U3 notice).
+  Without that notice, 26 correctly billed weekend claims would be wrongly denied; the replay
+  shows 36 past predictions change, 33 now right (0 before).
+
+### Corrections in step 4
+- **Approving rewrote 44 unrelated lines of `rules.yaml`** (ruamel dropped the quotes around
+  every `source`), then wrote empty values as blanks instead of `null`. A reviewer could not
+  have seen what was approved. Caught by a test asserting that an approval changes only its own
+  lines; fixed (preserve quotes, write `null`).
+- **Library `assert`, a stray helper, an unused variable, curly-quote characters**: caught by
+  ruff; the curly quotes are intentional (quote matching), so that line is marked as such.
+- **The API key is not set in this environment.** The code was built and tested offline with a
+  stub; the live calls are run by Olivier with his key, and their answers are committed.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.
