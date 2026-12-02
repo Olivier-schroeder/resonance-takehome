@@ -258,7 +258,7 @@ def render(r: Review, proposal_path: Path) -> str:
         ]
     lines += ["", "## Decision", ""]
     if r.passed:
-        lines.append(f'`uv run claimcheck approve {proposal_path.as_posix()} --by "<your name>"`')
+        lines.append(f'`uv run claimcheck approve {_display(proposal_path)} --by "<your name>"`')
     else:
         lines.append("Rejected by the checks: it cannot be approved. Re-draft or edit by hand.")
     return "\n".join(lines) + "\n"
@@ -274,7 +274,9 @@ def _display(path: Path) -> str:
 
 def save(r: Review, out_dir: Path, rules_path: Path = RULES_PATH) -> tuple[Path, Path]:
     """Write the review page (.md) and the machine-readable proposal (.yaml)."""
-    stem = f"{r.payer_id}-{Path(r.document_name).stem}"
+    stem = Path(r.document_name).stem
+    if not stem.startswith(r.payer_id):
+        stem = f"{r.payer_id}-{stem}"
     if rules_path.resolve() != RULES_PATH.resolve():
         stem += f"-on-{rules_path.stem}"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -292,7 +294,7 @@ def save(r: Review, out_dir: Path, rules_path: Path = RULES_PATH) -> tuple[Path,
         "base_rules_hash": rules_hash(r.current),
         "proposed_rules": r.draft.proposal.proposed_rules.model_dump(mode="json"),
     }
-    _yaml().dump(record, data_path)
+    _write_yaml(record, data_path)
     page_path.write_text(render(r, data_path), encoding="utf-8", newline="\n")
     return page_path, data_path
 
@@ -304,12 +306,19 @@ def _yaml() -> YAML:
     y = YAML()  # round-trip mode: keeps the comments and layout of rules.yaml
     y.preserve_quotes = True  # else every quoted `source` is rewritten: a noisy, unreviewable diff
     y.indent(mapping=2, sequence=4, offset=2)
-    y.width = 100
+    y.width = 4096  # never wrap: wrapped lines end in a space and change on every write
     # Write empty values as `null`, as rules.yaml does (ruamel would write nothing).
     y.representer.add_representer(
         type(None), lambda r, _: r.represent_scalar("tag:yaml.org,2002:null", "null")
     )
     return y
+
+
+def _write_yaml(data: Any, path: Path) -> None:
+    """Write YAML with LF line endings on every platform (same bytes on Windows and CI)."""
+    buffer = io.StringIO()
+    _yaml().dump(data, buffer)
+    path.write_text(buffer.getvalue(), encoding="utf-8", newline="\n")
 
 
 def _plain(value: Any) -> Any:
@@ -348,9 +357,7 @@ def approve(
     new_values = proposed.model_dump(mode="json")
     for name in fields:
         document["payers"][payer_id][name] = _plain(new_values[name])
-    buffer = io.StringIO()
-    y.dump(document, buffer)
-    rules_path.write_text(buffer.getvalue(), encoding="utf-8", newline="\n")
+    _write_yaml(document, rules_path)
     try:
         load_rules(rules_path)  # the whole file must still pass the schema
     except Exception:
@@ -360,5 +367,5 @@ def approve(
     proposal["status"] = "approved"
     proposal["approved_by"] = approver
     proposal["approved_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
-    y.dump(proposal, proposal_path)
+    _write_yaml(proposal, proposal_path)
     return fields, rules_path

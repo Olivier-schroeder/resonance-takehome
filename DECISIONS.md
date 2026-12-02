@@ -243,8 +243,29 @@ reviewed PR, as this project was built).
   lines; fixed (preserve quotes, write `null`).
 - **Library `assert`, a stray helper, an unused variable, curly-quote characters**: caught by
   ruff; the curly quotes are intentional (quote matching), so that line is marked as such.
-- **The API key is not set in this environment.** The code was built and tested offline with a
-  stub; the live calls are run by Olivier with his key, and their answers are committed.
+- **The API key was not set in this environment.** The code was built and tested offline with
+  a stub. For the live run, Olivier saved the key in a file outside the repo
+  (`~/.secrets/`); it was loaded only into the one command's environment, never printed, and
+  checked absent from every saved file.
+
+- **Generated proposal files had trailing spaces and Windows line endings** (ruamel wraps long
+  text at 100 characters). The pre-commit hook blocked the commit; fixed in the generator (no
+  wrapping, LF on every platform), not by letting the hook patch the output.
+- **A scripted code edit failed a third time** (escaping inside a heredoc); its own safety check
+  stopped it before writing. Rule adopted: code edits only through the editor tool.
+
+### Live result (2026-12-02)
+- **4 of 4 cases right**, all plain-code checks passed (`reports/rule_drafting_eval.md`).
+  4 calls, 15.5k tokens in / 3.2k out: about **$0.13** on Claude Opus 5.5.
+- The Harbor answer did the hard part right: it *ended* the old "always U2" rule on 31 Aug
+  instead of adding a conflicting U3 rule.
+- **The open questions were useful, and one exposed a gap in our design**: Summit's amendment
+  limits whole hours to three service codes, but our `billing_increment` setting has no
+  service-code scope. Not fixed now (all Summit claims use those three codes); it is the kind of
+  "schema too narrow" signal that should grow the schema. Harbor's questions (visits crossing
+  midnight into the weekend, public holidays) are real policy questions for a billing lead.
+- The demo proposal replays the saved answer with no key; a dry-run approval on a copy makes the
+  demo rules behave exactly like the hand-written live rules.
 
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and

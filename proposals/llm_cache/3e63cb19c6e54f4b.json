@@ -1,0 +1,67 @@
+{
+  "cache_key": "3e63cb19c6e54f4b",
+  "model": "claude-opus-5-5",
+  "prompt_version": "2026-12-02.1",
+  "document_name": "PY01_northwind_bulletin_2026-07.md",
+  "created_at": "2026-12-02T18:00:45+00:00",
+  "input_tokens": 3815,
+  "output_tokens": 640,
+  "proposal": {
+    "proposed_rules": {
+      "name": "Northwind Health Plan",
+      "evv_required": {
+        "source": "Northwind provider manual 4.2 (Electronic Visit Verification)"
+      },
+      "authorization_required": {
+        "source": "Northwind provider manual 4.5 (Prior authorization)"
+      },
+      "duplicates_denied": {
+        "source": "Northwind provider manual 6.4 (Duplicate claims)"
+      },
+      "rounding": {
+        "method": "eight_minute_rule",
+        "source": "Northwind provider manual 4.3 (Units of service: 8-minute rule)"
+      },
+      "timely_filing": [
+        {
+          "effective_from": "2026-01-01",
+          "days": 30,
+          "source": "Northwind provider manual 6.1 (Timely filing)"
+        },
+        {
+          "effective_from": "2026-08-01",
+          "days": 45,
+          "source": "PY01_northwind_bulletin_2026-07.md (Provider Bulletin 2026-07: Extended timely filing for HCBS providers)"
+        }
+      ],
+      "modifiers": [],
+      "daily_unit_max": null,
+      "billing_increment": null,
+      "priority": {
+        "order": [
+          "D01",
+          "D09",
+          "D07",
+          "D08",
+          "D10",
+          "D04",
+          "D02",
+          "D03",
+          "D05",
+          "D06"
+        ],
+        "source": "Learned from the claims history Jun-Oct 2026 (claimcheck.precedence); reviewed"
+      }
+    },
+    "changes": [
+      "For dates of service on or after 1 August 2026, Northwind claims must be received within 45 calendar days of the date of service; earlier dates of service keep the 30-day limit."
+    ],
+    "quotes": [
+      "For dates of service on or after **1 August 2026**, claims must be received within **45 calendar days** of the date of service.",
+      "The 30-day limit continues to apply to earlier dates of service."
+    ],
+    "open_questions": [
+      "The bulletin applies the 45-day limit to 'home and community-based services'; it does not say whether any Northwind services billed through this checker fall outside HCBS and would keep the 30-day limit. The rule has been applied to all claims for this payer."
+    ]
+  }
+}
