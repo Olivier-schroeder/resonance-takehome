@@ -4,10 +4,13 @@ Each builder starts from one valid raw row (all text, as `ingest` reads it); a t
 only the fields it is about.
 """
 
+import dataclasses
+import datetime as dt
 from collections.abc import Mapping
 
 import polars as pl
 
+from claimcheck.checks import Claim
 from claimcheck.ingest import RawTables
 
 CLAIM: dict[str, str | None] = {
@@ -84,3 +87,47 @@ def raw_tables(
         authorizations=auths() if authorizations is None else authorizations,
         evv_visits=visits() if evv_visits is None else evv_visits,
     )
+
+
+# --- Toy claims for the checks and the engine -----------------------------------------------
+
+CLAIM_DEFAULTS: dict[str, object] = {
+    "claim_id": "C1",
+    "source": "to_check",
+    "agency_id": "AG001",
+    "payer": "PY01",
+    "patient_id": "PT0001",
+    "service_code": "T1019",
+    "date_of_service": dt.date(2026, 7, 15),  # a Wednesday
+    "submitted_date": dt.date(2026, 7, 20),
+    "units": 8,
+    "auth_id": "AUTH1",
+    "modifier": None,
+    "frequency_code": "1",
+    "original_claim_id": None,
+    "billed_amount": 48.8,
+    "actual_status": None,
+    "actual_code": None,
+    "verified_minutes": 120,
+    "visit_statuses": ["verified"],
+    "auth_patient_id": "PT0001",
+    "auth_payer": "PY01",
+    "auth_service_code": "T1019",
+    "auth_start": dt.date(2026, 6, 1),
+    "auth_end": dt.date(2026, 8, 31),
+    "units_authorized": 200,
+    "covering_auth_id": "AUTH1",
+}
+
+
+def claim(**overrides: object) -> Claim:
+    """A valid Northwind claim that passes every check; override what the test is about."""
+    fields = CLAIM_DEFAULTS | overrides
+    if "payer" in overrides and "auth_payer" not in overrides:
+        fields["auth_payer"] = overrides["payer"]  # keep the authorization consistent
+    return Claim(**fields)  # type: ignore[arg-type]
+
+
+def stream(*claims: Claim) -> pl.DataFrame:
+    """A claim stream (as `prepare.claim_stream` returns) from toy claims, in the given order."""
+    return pl.DataFrame([dataclasses.asdict(c) for c in claims], infer_schema_length=None)
