@@ -37,14 +37,20 @@ class RunningTotals:
     auth_units_paid: dict[str, int] = field(default_factory=dict)
     units_paid_per_day: dict[DayKey, int] = field(default_factory=dict)
 
-    def failures(self, claim: Claim, rules: PayerRules) -> list[Failure | None]:
-        key = (claim.patient_id, claim.service_code, claim.date_of_service, claim.payer)
+    def units_so_far(self, claim: Claim) -> tuple[int, int]:
+        """(units already paid on this claim's authorization, units already paid for this
+        member on this date)."""
         day = (claim.payer, claim.patient_id, claim.date_of_service)
         used = self.auth_units_paid.get(claim.auth_id, 0) if claim.auth_id else 0
+        return used, self.units_paid_per_day.get(day, 0)
+
+    def failures(self, claim: Claim, rules: PayerRules) -> list[Failure | None]:
+        key = (claim.patient_id, claim.service_code, claim.date_of_service, claim.payer)
+        used, paid_today = self.units_so_far(claim)
         return [
             checks.duplicate_claim(claim, rules, self.first_claim.get(key)),
             checks.authorization_exhausted(claim, rules, used),
-            checks.daily_max_exceeded(claim, rules, self.units_paid_per_day.get(day, 0)),
+            checks.daily_max_exceeded(claim, rules, paid_today),
         ]
 
     def record(self, claim: Claim, paid: bool) -> None:
@@ -92,7 +98,10 @@ def run(stream: pl.DataFrame, rules: RuleSet) -> list[Verdict]:
         payer = rules.payers[claim.payer]
         found = [check(claim, payer) for check in checks.CLAIM_CHECKS]
         found += totals.failures(claim, payer)
-        verdict = decide(claim, payer, [f for f in found if f is not None])
+        failures = [f for f in found if f is not None]
+        # All unit fixes name one number, so following one fix never breaks another rule.
+        units = checks.recommended_units(claim, payer, *totals.units_so_far(claim))
+        verdict = decide(claim, payer, checks.with_consistent_unit_fixes(failures, units))
         # Only now may the claim's own outcome be used, and only for later claims.
         paid = (
             claim.actual_status == "paid" if claim.source == "history" else verdict.status == "paid"

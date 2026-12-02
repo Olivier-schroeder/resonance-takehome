@@ -106,3 +106,13 @@ def test_undocumented_rule_goes_to_review() -> None:
     assert verdict.needs_review
     assert verdict.review_reason is not None
     assert "undocumented" in verdict.review_reason
+
+
+def test_conflicting_unit_limits_get_one_fix() -> None:
+    """Regression (claim C021703): verified time allowed 35 units, Harbor's daily maximum 32;
+    the two fixes used to disagree."""
+    c = claim(payer="PY02", modifier="U2", units=36, verified_minutes=530)  # U2: Harbor's T1019
+    [verdict] = run(stream(c), RULES)
+    fixes = {f.code: f.fix for f in verdict.failures}
+    assert set(fixes) == {"D09", "D06"}
+    assert all("32 units" in fix for fix in fixes.values())

@@ -7,7 +7,7 @@ function that can be tested on a single toy claim.
 """
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from claimcheck.rules import DenialCode, PayerRules
 
@@ -236,3 +236,44 @@ def daily_max_exceeded(claim: Claim, rules: PayerRules, paid_today: int) -> Fail
             f"{claim.units} more, the daily maximum of {cap.units} is exceeded."
         )
     return Failure("D06", reason, f"Bill at most {room} units for this date.", cap.source)
+
+
+# --- One consistent unit figure for all unit-related fixes ----------------------------------
+
+UNIT_CODES = ("D02", "D06", "D09", "D10")
+
+
+def recommended_units(claim: Claim, rules: PayerRules, auth_used: int, paid_today: int) -> int:
+    """The most units this claim can bill without breaking any unit rule: verified time,
+    the payer's billing increment, units left on the authorization and room under the daily
+    maximum, together. Each check alone suggests its own limit, and those can disagree (e.g.
+    36 billed: verified time allows 35, Harbor's daily maximum 32); the claim needs the
+    smallest, rounded down to the payer's increment."""
+    limits = [billable_units(claim, rules)]
+    valid_auth = claim.auth_id is not None and authorization_invalid(claim, rules) is None
+    if valid_auth and claim.units_authorized is not None:  # a wrong auth will be replaced anyway
+        limits.append(claim.units_authorized - auth_used)
+    if rules.daily_unit_max is not None:
+        limits.append(rules.daily_unit_max.units - paid_today)
+    units = max(min(limits), 0)
+    increment = rules.billing_increment
+    if increment and claim.date_of_service >= increment.effective_from:
+        units = units // increment.units * increment.units
+    return units
+
+
+def with_consistent_unit_fixes(failures: list[Failure], units: int) -> list[Failure]:
+    """Rewrite the fix of every unit-related failure to name the same number of units."""
+    if not any(f.code in UNIT_CODES for f in failures):
+        return failures
+    fixes = {
+        "D09": f"Reduce to {units} units (the most every unit rule allows together).",
+        "D10": f"Bill {units} units (whole hours, rounded down; the most every unit rule allows).",
+        "D06": f"Bill {units} units for this date (the most every unit rule allows together).",
+        "D02": (
+            f"Bill {units} units now and ask the payer to add units for the rest."
+            if units > 0
+            else "No units left: ask the payer to add units before submitting."
+        ),
+    }
+    return [replace(f, fix=fixes[f.code]) if f.code in fixes else f for f in failures]
