@@ -1,5 +1,9 @@
 # Problem framing (approved 2026-12-01)
 
+> The framing as agreed before building. What was built, the final results and the
+> assumptions are in the [README](../README.md); how decisions evolved is in
+> [DECISIONS.md](../DECISIONS.md) (e.g. the single train/test split became walk-forward).
+
 ## 1. The problem in one line
 In the history, **29% of claims are denied** (1,099 of 3,830). Almost all of these denials follow
 from rules that were knowable before submission: missing EVV, timely filing, authorization,
