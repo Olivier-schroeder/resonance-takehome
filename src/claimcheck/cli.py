@@ -1,5 +1,7 @@
 """Command line: `uv run claimcheck <command>`."""
 
+import subprocess
+import sys
 from pathlib import Path
 
 import polars as pl
@@ -127,3 +129,12 @@ def eval_drafting(
     out.write_text(report, encoding="utf-8", newline="\n")
     typer.echo(report)
     typer.echo(f"Report written to {out}")
+
+
+@app.command("app")
+def run_app() -> None:
+    """Open the demo app in the browser (Streamlit)."""
+    script = Path(__file__).with_name("app.py")
+    # Fixed command, no user input: runs this project's own Streamlit app.
+    code = subprocess.call([sys.executable, "-m", "streamlit", "run", str(script)])  # noqa: S603
+    raise typer.Exit(code=code)

@@ -267,6 +267,29 @@ reviewed PR, as this project was built).
 - The demo proposal replays the saved answer with no key; a dry-run approval on a copy makes the
   demo rules behave exactly like the hand-written live rules.
 
+## 2026-12-02 — Step 5: demo app
+
+- **Streamlit, four screens, one per user** (billing specialist, rules owner, manager,
+  analyst). The app only displays and triggers existing functions; no logic lives in it, so
+  what the demo shows is what the tests test.
+- **Biller first:** headline numbers (546 claims, 169 predicted denied, 116 fixable, 31 for
+  review), claims sorted by money at risk, click a claim for every broken rule with its reason,
+  fix and source.
+- **The approval runs in the app**, by name, with the same checks as the command line; tested
+  end to end in a real browser, then the demo files were restored with git.
+- **Tested with Streamlit's AppTest** (runs the app without a browser): it starts without
+  errors and shows the engine's numbers and the demo proposal.
+
+### Corrections in step 5
+- **Found by looking at the real screens, not by tests:** money shown with a green "up" arrow
+  (read as an increase), dates with "00:00:00", unformatted amounts, oversized report
+  headings, and a proposal page still saying "needs approval" after approval. All fixed.
+- **A confusing explanation surfaced in the demo:** "Member already has 0 paid units ... the
+  daily maximum is 32" for a claim that alone bills 36 units. Now: "Bills 36 units in one
+  day; the daily maximum is 32." (tested).
+- **The preview tool started a server from Olivier's other project** (it reads that project's
+  launch file). Stopped at once; the app was run directly instead.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.

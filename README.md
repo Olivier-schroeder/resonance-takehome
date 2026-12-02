@@ -9,10 +9,25 @@ Requires [uv](https://docs.astral.sh/uv/). uv installs the right Python (3.13) i
 
 ```bash
 uv sync                      # create .venv and install dependencies
+uv run claimcheck app        # the demo app in your browser (no API key needed)
 uv run claimcheck quality    # clean + validate the data, write reports/data_quality.md
 uv run claimcheck predict    # check every claim, write predictions.csv + reasons and fixes
 uv run claimcheck evaluate   # walk-forward accuracy on the history: reports/evaluation.md
 ```
+
+## The demo app
+
+`uv run claimcheck app` opens four screens, one per user:
+
+| Screen | For | Shows |
+|---|---|---|
+| Claims to check | Billing specialist | Predicted denials and dollars at risk; click a claim for every broken rule with its reason, fix and source |
+| Rule updates | Rules owner | Draft a change from a payer document (LLM), the code checks and impact, and approve it by name |
+| How well it works | Manager / reviewer | The walk-forward evaluation and the LLM evaluation |
+| Data quality | Analyst | What cleaning changed and what was found |
+
+The demo approval edits `config/demo/` and `proposals/`; restore them afterwards with
+`git checkout -- config/demo proposals`.
 
 ## How well it works
 
