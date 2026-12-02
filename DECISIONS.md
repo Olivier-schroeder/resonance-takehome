@@ -290,6 +290,19 @@ reviewed PR, as this project was built).
 - **The preview tool started a server from Olivier's other project** (it reads that project's
   launch file). Stopped at once; the app was run directly instead.
 
+## 2026-12-02 — Design sketch and final README
+
+- **Design sketch as an SVG in the repo** (`docs/design_sketch.svg`): GitHub shows it inline
+  in the README and it opens offline. Three bands in the order of the presentation: checking
+  claims (plain code), keeping rules current (LLM proposes, code checks, a person decides),
+  evidence and next steps. Colour shows who does what: code, LLM, person.
+- **Checked by measurement, not by eye:** the browser pane was too small to judge, so a script
+  in the page measured all 78 text lines against their boxes (none overflow).
+- **README rewritten as the submission document:** problem and scope, how to run (no key
+  needed), what it does, where AI is and is not used, results in accuracy and dollars,
+  assumptions, limits, next steps, how it was built. Every link and number checked against the
+  repository before committing.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.

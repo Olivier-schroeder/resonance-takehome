@@ -1,122 +1,181 @@
-# claimcheck: pre-submission claim check (Resonance take-home)
+# claimcheck: catching claim denials before submission
 
-> Problem statement, approach and results: written as the build completes.
-> Framing so far: [`docs/framing.md`](docs/framing.md).
+Resonance graduate take-home: Exchange4Health case, synthetic data.
+
+**In one paragraph.** In the claims history, **29% of claims are denied**, and almost every
+denial breaks a rule that was knowable *before* submission: missing visit verification, late
+filing, an authorization problem, a wrong modifier, units that verified time does not support.
+`claimcheck` checks each claim against its payer's rules before it is sent: it predicts paid or
+denied and the code the payer will report, explains every problem, cites the payer document
+the rule comes from, and suggests the fix. The rules are checked by **plain code**: exact,
+auditable, free to run, and offline. The **LLM** does the one job that needs reading
+comprehension: when a payer issues a new bulletin, it **drafts the rule change**, which code
+checks and **a person approves**. Tested walk-forward on the history, it gets **98.1% of
+paid/denied and 97.4% of exact denial codes right**, against 71% for "assume everything is paid".
+
+![Design sketch](docs/design_sketch.svg)
+
+## The problem and the scope
+
+- **User:** the billing specialist at a home care agency, just before submitting a batch;
+  second user: whoever maintains each payer's rules.
+- **Job:** for each claim, will it be paid? If not, which code, why, and how to fix it?
+- **In scope:** the pre-submission check, keeping payer rules current, and evidence that both
+  work. **Out of scope:** appeals after a denial, payer-side fraud analytics, payment posting,
+  and editing or submitting claims automatically (the tool advises; a person submits).
+- Full framing: [`docs/framing.md`](docs/framing.md).
 
 ## Quick start
 
-Requires [uv](https://docs.astral.sh/uv/). uv installs the right Python (3.13) itself.
+Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 and the exact library
+versions itself). No API key is needed to run anything below: the LLM's answers are saved.
 
 ```bash
-uv sync                      # create .venv and install dependencies
-uv run claimcheck app        # the demo app in your browser (no API key needed)
-uv run claimcheck quality    # clean + validate the data, write reports/data_quality.md
-uv run claimcheck predict    # check every claim, write predictions.csv + reasons and fixes
-uv run claimcheck evaluate   # walk-forward accuracy on the history: reports/evaluation.md
+uv sync                      # install
+uv run claimcheck app        # the demo app in your browser
+uv run claimcheck predict    # predictions.csv + reasons and fixes for the 546 claims to check
+uv run claimcheck evaluate   # walk-forward accuracy on the history -> reports/evaluation.md
+uv run claimcheck quality    # clean + validate the data -> reports/data_quality.md
+uv run claimcheck eval-drafting   # the LLM step on four documents with a known answer
 ```
 
-## The demo app
+Outputs for review without running anything: [`predictions.csv`](predictions.csv)
+(`claim_id,status,denial_code`), [`reports/verdicts_to_check.csv`](reports/verdicts_to_check.csv)
+(every broken rule with reason, fix and source), [`reports/evaluation.md`](reports/evaluation.md),
+[`reports/rule_drafting_eval.md`](reports/rule_drafting_eval.md),
+[`reports/data_quality.md`](reports/data_quality.md).
 
-`uv run claimcheck app` opens four screens, one per user:
+## What it does
 
-| Screen | For | Shows |
+### 1. Clean and validate the data (plain code)
+Every file is read as text and parsed explicitly; each cleaning rule counts what it changed;
+a row that cannot be cleaned is quarantined with a reason, never guessed. Findings include
+9 spellings of 3 payers, two date formats, codes with stray spaces, 32 duplicated export rows
+(dropped) versus 30 genuine duplicate *claims* (kept: they are the D05 signal), and 12 denials
+whose remark contradicts their code (label noise). Report: [`reports/data_quality.md`](reports/data_quality.md).
+
+### 2. Check every claim (plain code)
+- One timeline of both claim files in submission order, each claim joined to its verified
+  visit minutes and its authorization (every join's row count is checked).
+- One small function per denial code (D01-D10), each returning the reason, the fix and the
+  rule's source. Running totals handle duplicates, authorization units used and Harbor's daily
+  maximum. All broken rules are reported; the predicted code is the payer's top-priority one.
+- Each payer's rules live in [`config/rules.yaml`](config/rules.yaml), every setting with its
+  source, validated by a strict schema. One rule is in no document: Summit denies claims not
+  billed in whole hours from 1 July 2026. It was found from denial remarks, is marked
+  `documented: false`, and every claim relying on it is flagged for human review.
+- Which code a payer reports when several rules break is learned by counting past denials
+  (Summit reports authorization problems first; Northwind and Harbor the units problem).
+
+### 3. Keep the rules current (the only LLM step)
+[`drafting.py`](src/claimcheck/drafting.py) is the only file that calls an LLM (Claude Opus
+5.5). Given a payer document and the payer's current rules, it returns the rules as they must
+be afterwards, **in the engine's own schema**, with exact quotes and open questions. It writes
+*settings, not code*, sees no patient data and decides nothing. Then plain code
+([`review.py`](src/claimcheck/review.py)) checks that every quote appears in the document,
+that locked settings (the learned priority order) are untouched and that no two rules apply on
+the same date, and replays the history to show the effect on real claims. A person approves by
+name; only then does the rules file change. Answers are cached, so the demo runs offline.
+
+### 4. The demo app
+`uv run claimcheck app` opens four screens, one per user: **Claims to check** (biller:
+predicted denials by money at risk; click a claim for reasons, fixes and sources), **Rule
+updates** (rules owner: Harbor's weekend-modifier notice arrives, the LLM drafts, the checks and
+impact are shown, you approve), **How well it works** and **Data quality**. The demo approval
+edits `config/demo/` and `proposals/`; reset with `git checkout -- config/demo proposals`.
+
+## Where AI is used, and where it is not
+
+| Part | Plain code or AI | Why |
 |---|---|---|
-| Claims to check | Billing specialist | Predicted denials and dollars at risk; click a claim for every broken rule with its reason, fix and source |
-| Rule updates | Rules owner | Draft a change from a payer document (LLM), the code checks and impact, and approve it by name |
-| How well it works | Manager / reviewer | The walk-forward evaluation and the LLM evaluation |
-| Data quality | Analyst | What cleaning changed and what was found |
-
-The demo approval edits `config/demo/` and `proposals/`; restore them afterwards with
-`git checkout -- config/demo proposals`.
+| Cleaning, validation | Plain code | Rules are clear; every change must be countable |
+| Checking each claim | Plain code | Payer rules are crisp (dates, units, codes): exact, auditable, free, offline |
+| Payer priority order | Counting (statistics) | Labelled history answers it exactly; reviewed by a person |
+| Drafting rule changes from documents | **LLM**, checked by code, approved by a person | Reading prose into precise settings is the real bottleneck: 180+ payers keep issuing bulletins |
+| Approving any rule change | **Person** | Accountability for a wrong rule cannot sit with an algorithm |
 
 ## How well it works
 
-Walk-forward on the history (test on each month July-October, learning only from earlier
-months; [`reports/evaluation.md`](reports/evaluation.md)):
+Walk-forward on the history: test on each month July-October, learning only from claims
+whose outcome was known before that month (details: [`reports/evaluation.md`](reports/evaluation.md)).
 
 | | Paid/denied | Exact denial code |
 |---|---|---|
 | Baseline: predict "paid" for everything | 71.0% | - |
 | Payer documents only | 97.4% | 94.9% |
 | + Summit rule inferred from denials | 98.1% | 95.4% |
-| + payer priority order learned from history | **98.1%** (CI 97.6-98.6%) | **97.4%** (CI 96.8-97.9%) |
+| + payer priority order learned from history | **98.1%** (95% CI 97.6-98.6%) | **97.4%** (95% CI 96.8-97.9%) |
 
-In the test months, $86k of $92k denied is caught before submission ($69k of it fixable by the
-biller); 1 paid claim ($38) is wrongly flagged. Most misses are the ~2% of denials the payer
-gives no reason for. The data is synthetic and rule-generated: live accuracy must be monitored.
+- **In dollars (test months):** $86k of the $92k denied is flagged before submission, $69k of
+  it fixable by the biller; 1 paid claim ($38) is wrongly flagged.
+- **Misses:** mostly the ~2% of denials the payer gives no reason for ("contact payer"),
+  which look random in the data; and July's whole-hours denials, before that rule was known:
+  drift, shown on purpose, which is why the rule-update step and monitoring matter.
+- **The LLM step:** 4 of 4 documents drafted right (the two real bulletins, a Summit amendment
+  and a no-change notice), compared by behaviour on every service and date; about $0.13 in
+  total ([`reports/rule_drafting_eval.md`](reports/rule_drafting_eval.md)).
+- **Tests:** 113 automated tests (each rule on toy claims, the engine's running totals and
+  leakage guard, the evaluation windows, the LLM step with a stub, the approval, the app), plus
+  ruff, mypy and pre-commit hooks; GitHub Actions runs them on every push.
 
-Development:
+## Assumptions
 
-```bash
-uv run pytest -m "not live"  # tests (no API calls)
-uv run ruff check            # lint
-uv run ruff format           # format
-uv run mypy                  # type check
-uv run pre-commit install    # once: run all checks before every commit
-```
+- Slashed dates are US format (MM/DD/YYYY); the data cannot prove the order (no value has a
+  first part above 12).
+- A visit belongs to the date the caregiver clocked in; same-day visits are added up; only
+  verified visits count (help article).
+- Same-day submissions are processed in claim-ID order.
+- When a claim is checked, the outcomes of earlier claims are known (adjudication lag ignored).
+- Claims to check share the timeline with past claims and use up authorization units if they
+  are predicted paid (this explains 12 "authorization used up" denials).
+- Summit's whole-hours rule applies to all Summit claims from 1 July 2026 (inferred from
+  denials; the LLM pointed out that the amendment limits it to three service codes, which are
+  the only codes billed to Summit here).
+- Corrected claims (frequency 7) are processed in their own right (help article); none appear
+  in the history, so their handling is untested and they are flagged for review.
 
-The Anthropic API key is read from the `ANTHROPIC_API_KEY` environment variable only.
-It never goes in code, git or logs (see `.env.example`).
+## Limits
 
-## Keeping the rules up to date: the LLM step
+- The data is synthetic and generated by rules, so a rules engine fits it unusually well. Real
+  payers are noisier: accuracy must be measured live, not assumed.
+- About 2% of denials cannot be predicted from this data.
+- The rule schema covers the kinds of rules in this data pack; a genuinely new kind of rule
+  needs a developer (by design: the LLM only fills in settings).
 
-The only LLM call in the project is in [`drafting.py`](src/claimcheck/drafting.py): when a payer
-issues a bulletin, the LLM (Claude Opus 5.5) drafts the change to that payer's settings in
-`config/rules.yaml`. It writes *settings within a fixed schema*, never code, and never decides a
-claim. Plain code ([`review.py`](src/claimcheck/review.py)) then checks the proposal: every quoted
-sentence must appear in the document, locked settings (the learned priority order) must not change,
-no two rules may apply on the same date, and the engine replays the history to show the effect on
-real claims. A person approves before anything changes.
+## Next steps with the client
 
-```bash
-# The rules as they stood before Harbor's weekend-U3 notice; the notice arrives:
-uv run claimcheck draft-rule data/raw/payers/PY02_harbor_bulletin_2026-08.md --payer PY02 \
-  --rules config/demo/rules_before_harbor_notice.yaml
-uv run claimcheck approve proposals/<proposal>.yaml --by "<name>"   # a person decides
-uv run claimcheck eval-drafting   # four documents with a known right answer
-```
+1. **Shadow pilot:** run silently next to real billing for one agency and one payer; measure
+   first-pass acceptance, days to cash and rework hours against a baseline.
+2. **Rules operations:** a named owner per payer; bulletin to live rule within 48 hours using
+   the drafting step; one maintained rule set per payer shared by every agency that bills it.
+3. **Close the information gap:** read remittance advice and payer letters so "contact payer"
+   denials get real reasons; discover undocumented rules from unexplained denials (LLM
+   proposes, data verifies, a person approves).
+4. **Prevent upstream:** move checks to scheduling and EVV, so authorizations running out or
+   unverified visits are fixed before the visit, not at billing.
 
-LLM answers are saved in `proposals/llm_cache/` (keyed by model, prompt, document and rules), so
-these commands run offline and free after the first call. `--refresh` asks again. Tests that call
-the real API run only with `CLAIMCHECK_LIVE=1`.
+## How this was built
 
-## Pipeline so far
-
-| Step | Module | What it does |
-|---|---|---|
-| Ingest | `ingest.py` | Reads every CSV as text: no type is guessed |
-| Clean | `clean.py` | Payer names → IDs, ISO and US dates parsed explicitly, codes trimmed / upper-cased, exact duplicate rows dropped; every change counted; unfixable rows quarantined with a reason |
-| Validate | `quality.py` | Checks on the cleaned data, each with a severity and a decision; report in [`reports/data_quality.md`](reports/data_quality.md); exits non-zero on any error |
-| Rules | `config/rules.yaml`, `rules.py` | Each payer's rules with a cited source; a strict schema rejects malformed rules |
-| Stream | `prepare.py` | Both claim files as one timeline in submission order, with verified visit minutes and authorization attached (checked joins) |
-| Check | `checks.py` | One plain function per denial code: reason, fix, source |
-| Engine | `engine.py` | Runs every check, predicts the payer's top-priority code, keeps running totals (duplicates, authorization units, daily maximum) |
-| Priority | `precedence.py` | Learns each payer's reporting order from past denials (head-to-head counts) |
-| Evaluate | `evaluate.py` | Walk-forward by month, ablation (V1-V3), bootstrap CIs, per-code precision/recall, errors in dollars |
-| Draft (LLM) | `drafting.py` | The only LLM call: payer document -> proposed payer rules, quotes, open questions; cached |
-| Review | `review.py` | Plain-code checks (quotes, locked settings, no overlap), diff, impact replay, human approval |
-| Evaluate the LLM | `drafting_eval.py` | Four documents with a known right answer, compared by behaviour |
-
-Outputs: [`predictions.csv`](predictions.csv) (`claim_id,status,denial_code`) and
-[`reports/verdicts_to_check.csv`](reports/verdicts_to_check.csv) (all failed rules, reasons,
-fixes, sources, review flags).
-
-**Assumptions:** slashed dates are US (MM/DD/YYYY); a visit belongs to its clock-in date;
-same-day submissions are ordered by claim ID; an earlier past claim's outcome is known when a
-later claim is checked; claims to check use up authorization units if predicted paid; Summit's
-"whole hours" rule (from 1 Jul 2026) is inferred from denial remarks, not a document.
+- Built with **Claude Code** (Claude Opus 5.5), driven step by step: plan, approval, build,
+  review in a pull request per step. No other AI tools.
+- [`DECISIONS.md`](DECISIONS.md): every decision with its reason, and where the AI was wrong
+  and how it was caught. [`CLAUDE.md`](CLAUDE.md): the working agreement and conventions.
+  [`docs/lecture_practices.md`](docs/lecture_practices.md): data-wrangling practices from the
+  Cambridge *Fundamentals of Data Science* course and where they appear in the code.
+- Stack: Python 3.13, uv, polars, pydantic, Streamlit, the Anthropic SDK, ruff, mypy, pytest.
+- The API key is read from `ANTHROPIC_API_KEY` only and never stored in code, git or logs.
 
 ## Layout
 
 ```
-src/claimcheck/       application code
-tests/                pytest tests (toy frames + a regression test on the real data)
-config/rules.yaml     payer rules with sources (the only place rules live)
-reports/              generated reports (committed so reviewers can read them)
-predictions.csv       predicted outcome for each claim to check
-docs/                 framing, design sketch, lecture practices
-data/raw/             synthetic case data pack, as received (read-only)
-case/                 original case brief (not committed)
-DECISIONS.md          decisions, trade-offs and corrections while building with AI
-CLAUDE.md             working agreement and conventions for Claude Code
+src/claimcheck/     ingest, clean, quality | prepare, checks, engine, precedence |
+                    evaluate | drafting (LLM), review, drafting_eval | app, cli
+config/rules.yaml   payer rules with sources (config/demo/: rules before Harbor's notice)
+proposals/          LLM rule proposals and the saved LLM answers (llm_cache/)
+reports/            generated reports
+tests/              113 tests; fixtures/ holds two test documents written for this project
+data/raw/           the synthetic data pack, as received (read-only)
+docs/               design sketch, framing, lecture practices
 ```
+
+Development: `uv run pytest`, `uv run ruff check`, `uv run mypy`, `uv run pre-commit install`.
