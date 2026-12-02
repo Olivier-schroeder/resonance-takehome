@@ -7,6 +7,7 @@ import typer
 
 from claimcheck.clean import clean
 from claimcheck.engine import run, to_frame
+from claimcheck.evaluate import full_history_documents_only, render_report, walk_forward
 from claimcheck.ingest import RAW_DIR, load_raw
 from claimcheck.prepare import claim_stream
 from claimcheck.quality import errors, render_markdown, run_checks
@@ -56,3 +57,14 @@ def predict(
     review = to_check.filter(pl.col("needs_review")).height
     typer.echo(f"{to_check.height} claims checked: {denied} predicted denied, {review} for review")
     typer.echo(f"Written: {predictions} and {details}")
+
+
+@app.command()
+def evaluate(out: Path = REPORTS_DIR / "evaluation.md") -> None:
+    """Measure accuracy on the history (walk-forward) and write the evaluation report."""
+    stream, rules = claim_stream(clean(load_raw())), load_rules()
+    report = render_report(full_history_documents_only(stream, rules), walk_forward(stream, rules))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report, encoding="utf-8", newline="\n")
+    typer.echo(report.split("\n\n")[2])  # the headline
+    typer.echo(f"Report written to {out}")
