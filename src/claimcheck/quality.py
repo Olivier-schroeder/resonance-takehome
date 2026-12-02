@@ -13,6 +13,7 @@ import polars as pl
 
 from claimcheck.clean import CleanTables
 from claimcheck.ingest import RawTables
+from claimcheck.markdown import table
 
 # Rate per 15-minute unit. Observed in the history: billed_amount = units x rate on every row.
 RATE_PER_UNIT: dict[str, float] = {"T1019": 6.10, "T1005": 4.80, "S5125": 5.40}
@@ -319,17 +320,11 @@ def errors(findings: list[Finding]) -> list[Finding]:
 # --- Report ---------------------------------------------------------------------------------
 
 
-def _table(header: list[str], rows: list[list[str]]) -> str:
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(row) + " |" for row in rows]
-    return "\n".join(lines)
-
-
 def render_markdown(raw: RawTables, clean: CleanTables, findings: list[Finding]) -> str:
     names = ["claims_history", "claims_to_check", "authorizations", "evv_visits"]
     quarantined = clean.quarantine.group_by("table").len()
     q = dict(quarantined.iter_rows())
-    rows_table = _table(
+    rows_table = table(
         ["Table", "Raw rows", "Clean rows", "Quarantined"],
         [
             [
@@ -341,13 +336,13 @@ def render_markdown(raw: RawTables, clean: CleanTables, findings: list[Finding])
             for n in names
         ],
     )
-    changes = _table(
+    changes = table(
         ["Table", "Column", "Rule", "Rows changed"],
         [[c.table, c.column, c.rule, str(c.rows)] for c in clean.changes if c.rows > 0],
     )
     shown = [f for f in findings if f.rows > 0 or f.severity == "error"]
     shown.sort(key=lambda f: SEVERITY_ORDER.index(f.severity))
-    findings_table = _table(
+    findings_table = table(
         ["Severity", "Table", "Check", "Rows", "Decision"],
         [[f.severity, f.table, f.check, str(f.rows), f.decision] for f in shown],
     )

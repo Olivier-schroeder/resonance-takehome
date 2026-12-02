@@ -176,6 +176,38 @@ past outcomes. Findings that shaped the design:
   date as the earlier one, so the engine rightly called it a duplicate; the learner returned
   nothing for a payer with no paired evidence (now: default order).
 
+## 2026-12-02 — Step 3: evaluation
+
+**Design details (within the approved testing plan):**
+- **Ablation in three variants:** V1 payer documents only (neutral code order D01..D10);
+  V2 + Summit's inferred whole-hours rule; V3 + the learned payer priority order.
+- **An inferred rule must be earned per fold:** V2/V3 use the whole-hours rule only if the
+  training months contain at least 3 such denials. June has none (the rule starts 1 July), so
+  the July test runs without it: the same month of misses reality would have had.
+- **Training data = outcome knowable before the test month:** date of service *and*
+  submission both before the month starts (tested).
+- **Reference points:** an "everything paid" baseline (71.0%) and the full-history replay
+  with documents only (nothing fitted: 97.6% / 95.3%).
+- **Metrics:** paid/denied and exact-code accuracy with bootstrap 95% CIs (1,000 resamples),
+  precision/recall per code, the most frequent errors, and errors in dollars. The costly
+  error (predicted paid, actually denied) is reported separately from false alarms.
+
+**Results (walk-forward, Jul-Oct, 3,042 claims):** V3 98.1% paid/denied (CI 97.6-98.6%),
+97.4% exact code (CI 96.8-97.9%). Most of the accuracy comes straight from the documents
+(V1: 97.4% / 94.9%); the inferred rule adds 0.7 points on paid/denied, the learned order
+2 points on the code. $86k of $92k denied is caught before submission, $69k of it fixable;
+1 false alarm ($38). Misses: 51 unexplained D99, 6 whole-hours denials in July (rule not yet
+known: drift, visible by design), a few code-order cases in early folds.
+
+### Corrections in step 3
+- **Duplicate column name** (`status` twice in one polars select) crashed the first run;
+  aliased.
+- **Patching code by script failed again** (a string match). Rewrote the section in full
+  instead; same lesson as step 1: no fragile text surgery on code.
+- **ruff flagged en dashes** in report text (ambiguous with hyphens); replaced.
+- **A function named `test_claims` in library code** would be collected by pytest if a test
+  imported it; renamed `claims_in_month`.
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.

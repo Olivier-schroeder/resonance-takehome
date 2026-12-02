@@ -22,7 +22,7 @@ The "Where in the code" column is filled in as we build.
 | Merges: expect the row count, check it, inspect unmatched keys | Left join with `validate="m:1"` and a row-count check; anti-joins for unknown keys | `quality.check_auth_links`, `quality.check_corrections`, `prepare._checked_left_join` |
 | Concatenating tables: columns must match exactly | History and to-check claims stacked into one submission-ordered stream with a `source` column | `quality.check_duplicate_claims`, `prepare.claim_stream` |
 | Missing values: represent appropriately, decide later | Empty → null; no imputation; unfixable rows quarantined with a reason; missing `auth_id` kept as the D07 signal | `ingest.read_csv_as_text`, `clean._Cleaner.quarantine` |
-| Data leakage | Labels (`status`, `denial_code`, `remark`, `paid_amount`) never used as inputs. Learned parts validated walk-forward by month of date of service (no random folds); `claims_to_check` never used for tuning | `engine.run` (a claim's own label is read only after its verdict); `tests/test_engine.py::test_a_claims_own_outcome_never_changes_its_verdict` |
+| Data leakage | Labels (`status`, `denial_code`, `remark`, `paid_amount`) never used as inputs. Learned parts validated walk-forward by month of date of service (no random folds); `claims_to_check` never used for tuning | `engine.run` (a claim's own label is read only after its verdict); `evaluate.known_before` (training = date of service and submission before the test month); `tests/test_engine.py`, `tests/test_evaluate.py` |
 | Claims case study: define the label for automation | Target = "paid on first submission". A corrected claim (frequency 7) is a rework, like "accepted after the payment was decreased" in the lecture | |
 
 ## Deliberately not used

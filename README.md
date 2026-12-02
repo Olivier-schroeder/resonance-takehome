@@ -11,7 +11,24 @@ Requires [uv](https://docs.astral.sh/uv/). uv installs the right Python (3.13) i
 uv sync                      # create .venv and install dependencies
 uv run claimcheck quality    # clean + validate the data, write reports/data_quality.md
 uv run claimcheck predict    # check every claim, write predictions.csv + reasons and fixes
+uv run claimcheck evaluate   # walk-forward accuracy on the history: reports/evaluation.md
 ```
+
+## How well it works
+
+Walk-forward on the history (test on each month July-October, learning only from earlier
+months; [`reports/evaluation.md`](reports/evaluation.md)):
+
+| | Paid/denied | Exact denial code |
+|---|---|---|
+| Baseline: predict "paid" for everything | 71.0% | - |
+| Payer documents only | 97.4% | 94.9% |
+| + Summit rule inferred from denials | 98.1% | 95.4% |
+| + payer priority order learned from history | **98.1%** (CI 97.6-98.6%) | **97.4%** (CI 96.8-97.9%) |
+
+In the test months, $86k of $92k denied is caught before submission ($69k of it fixable by the
+biller); 1 paid claim ($38) is wrongly flagged. Most misses are the ~2% of denials the payer
+gives no reason for. The data is synthetic and rule-generated: live accuracy must be monitored.
 
 Development:
 
@@ -38,6 +55,7 @@ It never goes in code, git or logs (see `.env.example`).
 | Check | `checks.py` | One plain function per denial code: reason, fix, source |
 | Engine | `engine.py` | Runs every check, predicts the payer's top-priority code, keeps running totals (duplicates, authorization units, daily maximum) |
 | Priority | `precedence.py` | Learns each payer's reporting order from past denials (head-to-head counts) |
+| Evaluate | `evaluate.py` | Walk-forward by month, ablation (V1-V3), bootstrap CIs, per-code precision/recall, errors in dollars |
 
 Outputs: [`predictions.csv`](predictions.csv) (`claim_id,status,denial_code`) and
 [`reports/verdicts_to_check.csv`](reports/verdicts_to_check.csv) (all failed rules, reasons,
