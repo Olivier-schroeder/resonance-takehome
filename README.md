@@ -29,6 +29,9 @@ paid/denied and 97.4% of exact denial codes right**, against 71% for "assume eve
 
 Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 and the exact library
 versions itself). No API key is needed to run anything below: the LLM's answers are saved.
+On Windows, clone into a short folder such as `C:\dev\`: one file in the Anthropic library has
+a very long name, and a deep folder pushes its path past Windows' 260-character limit (imports
+then fail).
 
 ```bash
 uv sync                      # install
