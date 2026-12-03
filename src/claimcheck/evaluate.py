@@ -222,7 +222,7 @@ def top_errors(df: pl.DataFrame, n: int = 8) -> pl.DataFrame:
         )
         .group_by("actual", "predicted")
         .len()
-        .sort("len", "actual", descending=[True, False])
+        .sort("len", "actual", "predicted", descending=[True, False, False])  # ties: stable
         .head(n)
     )
 

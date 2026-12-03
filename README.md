@@ -114,7 +114,7 @@ whose outcome was known before that month (details: [`reports/evaluation.md`](re
 - **The LLM step:** 4 of 4 documents drafted right (the two real bulletins, a Summit amendment
   and a no-change notice), compared by behaviour on every service and date; about $0.13 in
   total ([`reports/rule_drafting_eval.md`](reports/rule_drafting_eval.md)).
-- **Tests:** 113 automated tests (each rule on toy claims, the engine's running totals and
+- **Tests:** 118 automated tests (each rule on toy claims, the engine's running totals and
   leakage guard, the evaluation windows, the LLM step with a stub, the approval, the app), plus
   ruff, mypy and pre-commit hooks; GitHub Actions runs them on every push.
 
@@ -173,7 +173,7 @@ src/claimcheck/     ingest, clean, quality | prepare, checks, engine, precedence
 config/rules.yaml   payer rules with sources (config/demo/: rules before Harbor's notice)
 proposals/          LLM rule proposals and the saved LLM answers (llm_cache/)
 reports/            generated reports
-tests/              113 tests; fixtures/ holds two test documents written for this project
+tests/              118 tests; fixtures/ holds two test documents written for this project
 data/raw/           the synthetic data pack, as received (read-only)
 docs/               design sketch, framing, lecture practices
 ```

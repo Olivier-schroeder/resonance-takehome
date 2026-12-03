@@ -120,3 +120,36 @@ def test_d06_harbor_daily_maximum() -> None:
     assert alone is not None
     assert alone.reason == "Bills 36 units in one day; the daily maximum is 32."
     assert checks.daily_max_exceeded(claim(), NORTHWIND, paid_today=99) is None  # no cap
+
+
+# --- One consistent unit figure across unit rules -------------------------------------------
+
+
+def test_recommended_units_takes_the_tightest_unit_limit() -> None:
+    # Harbor, 36 billed: verified time allows 35 (530 min), the daily maximum 32.
+    c = claim(payer="PY02", units=36, verified_minutes=530)
+    assert checks.recommended_units(c, HARBOR, auth_used=0, paid_today=0) == 32
+    assert checks.recommended_units(c, HARBOR, auth_used=190, paid_today=0) == 10  # auth: 200
+
+
+def test_recommended_units_respects_whole_hours() -> None:
+    c = claim(payer="PY03", units=12, verified_minutes=600, units_authorized=20)
+    assert checks.recommended_units(c, SUMMIT, auth_used=13, paid_today=0) == 4  # 7 -> 4
+
+
+def test_an_invalid_authorization_does_not_cap_the_units() -> None:
+    """The biller will switch to a valid authorization, so the wrong one's balance is moot."""
+    c = claim(units=8, units_authorized=2, date_of_service=dt.date(2026, 9, 2))  # outside dates
+    assert checks.recommended_units(c, NORTHWIND, auth_used=0, paid_today=0) == 8
+
+
+def test_unit_fixes_all_name_the_same_number() -> None:
+    failures = [
+        checks.Failure("D09", "r", "Reduce to 35 units.", "s"),
+        checks.Failure("D06", "r", "Bill at most 32 units for this date.", "s"),
+        checks.Failure("D07", "r", "Add an authorization.", "s"),
+    ]
+    fixed = checks.with_consistent_unit_fixes(failures, 32)
+    assert "32 units" in fixed[0].fix
+    assert "32 units" in fixed[1].fix
+    assert fixed[2].fix == "Add an authorization."  # not a unit rule: unchanged

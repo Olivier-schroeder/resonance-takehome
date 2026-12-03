@@ -303,6 +303,23 @@ reviewed PR, as this project was built).
   assumptions, limits, next steps, how it was built. Every link and number checked against the
   repository before committing.
 
+## 2026-12-02 — Fix: one consistent unit figure for all unit fixes
+
+- **Found while preparing the demo, by reading real output:** claim C021703 (Harbor, 36 units)
+  got two fixes that contradicted each other: "reduce to 35 units" (verified time) and "bill at
+  most 32" (daily maximum). Step 2 had coordinated verified time and whole hours, but not the
+  daily maximum or the authorization balance.
+- **Fix:** each check keeps its own reason; the engine computes one recommended figure, the
+  smallest of verified time, the billing increment, units left on a *valid* authorization and
+  room under the daily maximum, rounded down to the increment, and every unit fix (D02, D06,
+  D09, D10) names it. An invalid authorization's balance is ignored, since the biller will
+  switch authorizations anyway. Predictions are unchanged; 79 claims' fix text changed.
+- **A second issue surfaced on the way:** the evaluation report's "most frequent errors" table
+  was not reproducible (three errors tied at one claim each; which appeared depended on polars'
+  internal order). Added a tie-breaker; two runs now give identical bytes.
+- Tests: tightest-limit, whole-hours rounding, invalid authorization ignored, fixes rewritten
+  consistently, and a regression test for the C021703 case (118 tests).
+
 ### Corrections so far
 - At setup the AI treated the data as potentially sensitive and recommended a private repo and
   no data in git. Reading the guidance showed it is synthetic and meant to be used; reversed.
