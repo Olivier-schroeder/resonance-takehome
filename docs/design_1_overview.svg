@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .title { font-size: 22px; font-weight: 700; fill: #222; }
+      .subtitle { font-size: 13px; fill: #555; }
+      .stage { font-size: 13px; font-weight: 600; fill: #333; }
+      .letter { font-size: 20px; font-weight: 700; fill: #222; }
+      .sub { font-size: 12px; fill: #666; font-style: italic; }
+      .txt { font-size: 13px; fill: #333; }
+      .status { font-size: 12px; font-weight: 600; fill: #333; }
+      .focus { fill: #F4F7FB; stroke: #4A6FA5; stroke-width: 2; }
+      .later { fill: #FFFFFF; stroke: #8F8A80; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .badge-built { fill: #2F4B73; }
+      .badge-once { fill: #8F8A80; }
+      .badge-next { fill: #FFFFFF; stroke: #8F8A80; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .badge-txt { font-size: 11px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.5px; }
+      .badge-txt-next { font-size: 11px; font-weight: 700; fill: #8F8A80; letter-spacing: 0.5px; }
+      .arrow { stroke: #555; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .tick { stroke: #B8B4AC; stroke-width: 1.2; stroke-dasharray: 3 3; }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="title">Design 1 of 3 · Overview: where in a claim's life the system acts</text>
+  <text x="20" y="56" class="subtitle">Four things a denial-prevention system can do. This submission builds B and D (shaded); A and C are the next steps (design 3).</text>
+
+  <!-- Timeline of a claim -->
+  <line x1="30" y1="112" x2="1170" y2="112" class="arrow"/>
+  <circle cx="120" cy="112" r="5" fill="#555"/><text x="120" y="98" class="stage" text-anchor="middle">Visit scheduled</text>
+  <circle cx="340" cy="112" r="5" fill="#555"/><text x="340" y="98" class="stage" text-anchor="middle">Visit (EVV check-in)</text>
+  <circle cx="560" cy="112" r="5" fill="#555"/><text x="560" y="98" class="stage" text-anchor="middle">Claim created</text>
+  <circle cx="760" cy="112" r="5" fill="#555"/><text x="760" y="98" class="stage" text-anchor="middle">Submitted</text>
+  <circle cx="1030" cy="112" r="5" fill="#555"/><text x="1030" y="98" class="stage" text-anchor="middle">Paid or denied</text>
+  <line x1="120" y1="118" x2="120" y2="146" class="tick"/>
+  <line x1="340" y1="118" x2="340" y2="146" class="tick"/>
+  <line x1="560" y1="118" x2="560" y2="146" class="tick"/>
+  <line x1="760" y1="118" x2="760" y2="146" class="tick"/>
+  <line x1="1030" y1="118" x2="1030" y2="146" class="tick"/>
+
+  <!-- A Prevent -->
+  <rect x="20" y="148" width="420" height="160" rx="8" class="later"/>
+  <text x="36" y="178" class="letter">A  Prevent</text>
+  <text x="36" y="198" class="sub">before and during the visit</text>
+  <rect x="380" y="162" width="46" height="20" rx="4" class="badge-next"/><text x="403" y="176" class="badge-txt-next" text-anchor="middle">NEXT</text>
+  <text x="36" y="226" class="txt">Catch the cause where it starts: authorization</text>
+  <text x="36" y="244" class="txt">running out, visit not verified, modifier needed.</text>
+  <text x="36" y="290" class="status">Not built · design 3</text>
+
+  <!-- B Check -->
+  <rect x="460" y="148" width="340" height="160" rx="8" class="focus"/>
+  <text x="476" y="178" class="letter">B  Check</text>
+  <text x="476" y="198" class="sub">before submission</text>
+  <rect x="734" y="162" width="52" height="20" rx="4" class="badge-built"/><text x="760" y="176" class="badge-txt" text-anchor="middle">BUILT</text>
+  <text x="476" y="226" class="txt">Every claim against its payer's rules:</text>
+  <text x="476" y="244" class="txt">paid or denied, which code, why, the fix.</text>
+  <text x="476" y="290" class="status">97.4% exact code, walk-forward · design 2</text>
+
+  <!-- C Learn -->
+  <rect x="820" y="148" width="360" height="160" rx="8" class="later"/>
+  <text x="836" y="178" class="letter">C  Learn</text>
+  <text x="836" y="198" class="sub">after the payer answers</text>
+  <rect x="1078" y="162" width="88" height="20" rx="4" class="badge-once"/><text x="1122" y="176" class="badge-txt" text-anchor="middle">DONE ONCE</text>
+  <text x="836" y="226" class="txt">Outcomes teach the system: which code a</text>
+  <text x="836" y="244" class="txt">payer reports, rules nobody wrote down.</text>
+  <text x="836" y="272" class="status">Done once from history, reviewed by a person;</text>
+  <text x="836" y="290" class="status">not yet continuous · design 3</text>
+
+  <!-- D Maintain -->
+  <rect x="20" y="340" width="1160" height="92" rx="8" class="focus"/>
+  <text x="36" y="370" class="letter">D  Maintain</text>
+  <text x="172" y="369" class="sub">under all three: each payer's rules, kept current</text>
+  <rect x="1114" y="354" width="52" height="20" rx="4" class="badge-built"/><text x="1140" y="368" class="badge-txt" text-anchor="middle">BUILT</text>
+  <text x="36" y="398" class="txt">Payer bulletin → the LLM drafts new settings → code checks quotes and conflicts → impact replay on past claims → the rules owner approves by name</text>
+  <text x="36" y="418" class="status">The only LLM step today · 4 of 4 test documents right · design 2</text>
+  <line x1="230" y1="338" x2="230" y2="311" class="arrow"/>
+  <line x1="630" y1="338" x2="630" y2="311" class="arrow"/>
+  <line x1="1000" y1="338" x2="1000" y2="311" class="arrow"/>
+
+  <text x="20" y="466" class="txt">Why B and D first: they have the clearest value (a fixed claim is paid weeks earlier, without rework) and the clearest test (3,830 past</text>
+  <text x="20" y="484" class="txt">claims with known outcomes). A needs live scheduling data and C needs remittance data, neither of which is in the case data.</text>
+</svg>

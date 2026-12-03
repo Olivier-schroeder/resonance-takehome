@@ -303,6 +303,33 @@ reviewed PR, as this project was built).
   assumptions, limits, next steps, how it was built. Every link and number checked against the
   repository before committing.
 
+## 2026-12-03 — Next steps drawn into the design sketch
+
+- **Why:** a list of next steps under the sketch says *what*; boxes placed where they plug in
+  show *how* the design grows (same engine run earlier, same approval loop fed by more sources).
+- **Guardrail against overclaiming:** next steps are dashed, unfilled, grey and tagged NEXT, with
+  a legend entry "Next step (not built)" and a line under the sketch in the README. A reader
+  skimming the picture must not think the alerts exist.
+- **Four, not all eight from the private target design:** alerts at scheduling (largest value:
+  prevent, not catch), inside the billing screen (what the product would look like), rule
+  discovery (the automated version of how Summit's rule was found) and monitoring (turns a
+  one-off evaluation into an ongoing guardrail). Left out to keep the built system readable:
+  remittance advice, appeal drafts, contract reading, a shared rule library across agencies.
+  The pilot and a named rules owner stay as text: they are rollout, not parts of the system.
+- Checked in the browser at full size for overlaps.
+- **Revised the same day into three parts** (Olivier's structure): (1) an overview of four
+  things the system can do along a claim's life (A prevent, B check, C learn, D maintain),
+  showing the focus on B and D; (2) the built design, renamed `design_2_built.svg`; (3) the
+  bigger picture for A and C. Claude's adjustments, agreed before building:
+  - no next step drawn twice: design 2 keeps only next steps inside B and D (billing screen,
+    more documents, shared rule library) and small "→ A" / "← C" links where the others
+    attach; A and C are detailed only in design 3;
+  - C is labelled "done once", not "not built": the learned priority order and Summit's
+    inferred rule already came from outcomes, offline and reviewed by a person;
+  - one visual rule across all three: fill colour = who does the work, dashed = not built.
+- Checked by script in the browser: no text overflows its box or overlaps other text or a
+  badge, in all three drawings.
+
 ## 2026-12-02 — Fix: one consistent unit figure for all unit fixes
 
 - **Found while preparing the demo, by reading real output:** claim C021703 (Harbor, 36 units)
