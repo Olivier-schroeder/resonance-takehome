@@ -15,6 +15,9 @@ paid/denied and 97.4% of exact denial codes right**, against 71% for "assume eve
 
 ![Design sketch](docs/design_sketch.svg)
 
+Solid boxes are built and run in this repository. **Dashed boxes marked NEXT are not built**:
+they show where the next steps would plug into the same design.
+
 ## The problem and the scope
 
 - **User:** the billing specialist at a home care agency, just before submitting a batch;
