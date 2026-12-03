@@ -13,10 +13,23 @@ comprehension: when a payer issues a new bulletin, it **drafts the rule change**
 checks and **a person approves**. Tested walk-forward on the history, it gets **98.1% of
 paid/denied and 97.4% of exact denial codes right**, against 71% for "assume everything is paid".
 
-![Design sketch](docs/design_sketch.svg)
+The design in three parts: the whole option space, what is built, and where it goes next.
+Throughout, colour shows who does the work (code, LLM, person) and **dashed boxes are not
+built**.
 
-Solid boxes are built and run in this repository. **Dashed boxes marked NEXT are not built**:
-they show where the next steps would plug into the same design.
+**1. Overview:** four things a denial-prevention system can do along a claim's life. This
+submission builds B (check) and D (maintain).
+
+![Design 1: overview](docs/design_1_overview.svg)
+
+**2. What is built:** B and D in detail, with the next steps that belong inside them.
+
+![Design 2: what is built](docs/design_2_built.svg)
+
+**3. Where it goes:** A (prevent, before the visit) and C (learn from what payers answer), on
+the same principle.
+
+![Design 3: where it goes](docs/design_3_next.svg)
 
 ## The problem and the scope
 

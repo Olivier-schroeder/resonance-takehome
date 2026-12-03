@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .title { font-size: 22px; font-weight: 700; fill: #222; }
+      .subtitle { font-size: 13px; fill: #555; }
+      .lane { fill: #FAFAF8; stroke: #D8D6D0; stroke-width: 1; }
+      .lane-built { fill: #F4F7FB; stroke: #4A6FA5; stroke-width: 1.5; }
+      .lane-title { font-size: 15px; font-weight: 700; fill: #333; }
+      .head { font-size: 14px; font-weight: 700; fill: #222; }
+      .txt { font-size: 12.5px; fill: #333; }
+      .small { font-size: 11.5px; fill: #555; }
+      .outcome { font-size: 15px; font-weight: 700; fill: #2F4B73; }
+      .code { fill: #E8EEF6; stroke: #4A6FA5; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .llm { fill: #F1E8F8; stroke: #7B4FA6; stroke-width: 2; stroke-dasharray: 6 4; }
+      .human { fill: #E6F3E8; stroke: #3C8D50; stroke-width: 2; stroke-dasharray: 6 4; }
+      .data { fill: #F3F1EC; stroke: #8A8172; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .solid { stroke: #555; stroke-width: 1.2; fill: #FFFFFF; }
+      .dash { stroke: #555; stroke-width: 1.2; fill: #FFFFFF; stroke-dasharray: 4 3; }
+      .arrow { stroke: #555; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .badge-built { fill: #2F4B73; }
+      .badge-once { fill: #8F8A80; }
+      .badge-next { fill: #FFFFFF; stroke: #8F8A80; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .badge-txt { font-size: 11px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.5px; }
+      .badge-txt-next { font-size: 11px; font-weight: 700; fill: #8F8A80; letter-spacing: 0.5px; }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="title">Design 3 of 3 · Where it goes: A Prevent and C Learn</text>
+  <text x="20" y="56" class="subtitle">Colour = who does the work, as in design 2. B and D shown small, for orientation.</text>
+  <g transform="translate(720,45)">
+    <rect x="0" y="0" width="16" height="14" class="code"/><text x="22" y="12" class="small">Plain code</text>
+    <rect x="95" y="0" width="16" height="14" class="llm"/><text x="117" y="12" class="small">LLM</text>
+    <rect x="155" y="0" width="16" height="14" class="human"/><text x="177" y="12" class="small">Person decides</text>
+    <rect x="275" y="0" width="16" height="14" class="data"/><text x="297" y="12" class="small">Data</text>
+    <rect x="345" y="0" width="16" height="14" class="dash"/><text x="367" y="12" class="small">Not built</text>
+  </g>
+
+  <!-- Lane A: Prevent -->
+  <rect x="10" y="84" width="1180" height="172" rx="8" class="lane"/>
+  <text x="24" y="108" class="lane-title">A  Prevent: before and during the visit</text>
+  <rect x="1120" y="94" width="54" height="20" rx="4" class="badge-next"/><text x="1147" y="108" class="badge-txt-next" text-anchor="middle">NEXT</text>
+
+  <rect x="20" y="122" width="260" height="100" rx="6" class="data"/>
+  <text x="32" y="144" class="head">Scheduling and EVV, live</text>
+  <text x="32" y="164" class="txt">planned visits, check-ins,</text>
+  <text x="32" y="181" class="txt">authorization balances</text>
+  <text x="32" y="210" class="small">already in Exchange4Health</text>
+
+  <rect x="305" y="122" width="260" height="100" rx="6" class="code"/>
+  <text x="317" y="144" class="head">Same rules engine, earlier</text>
+  <text x="317" y="164" class="txt">auth nearly used up, visit not</text>
+  <text x="317" y="181" class="txt">verified, weekend modifier due</text>
+  <text x="317" y="210" class="small">no new rules: the B checks reused</text>
+
+  <rect x="590" y="122" width="260" height="100" rx="6" class="human"/>
+  <text x="602" y="144" class="head">Coordinator acts</text>
+  <text x="602" y="164" class="txt">renews the authorization,</text>
+  <text x="602" y="181" class="txt">gets the visit verified</text>
+  <text x="602" y="210" class="small">alert in the scheduling screen</text>
+
+  <text x="890" y="160" class="outcome">The denial never happens</text>
+  <text x="890" y="182" class="txt">Fixing the cause before the visit is</text>
+  <text x="890" y="199" class="txt">cheaper than fixing the claim after it.</text>
+
+  <line x1="282" y1="172" x2="302" y2="172" class="arrow"/>
+  <line x1="567" y1="172" x2="587" y2="172" class="arrow"/>
+  <line x1="852" y1="172" x2="878" y2="172" class="arrow"/>
+  <text x="24" y="244" class="small">Why Exchange4Health: it holds the scheduling, visit and claim data in one platform, so it can check before the visit, which a stand-alone claim scrubber cannot.</text>
+
+  <!-- Lane B: Check (built, small) -->
+  <rect x="10" y="268" width="1180" height="48" rx="8" class="lane-built"/>
+  <text x="24" y="297" class="lane-title">B  Check</text>
+  <text x="110" y="297" class="txt">claim → rules engine → verdict with reason, fix and source → biller submits  ·  next: inside the billing screen (design 2)</text>
+  <rect x="1120" y="282" width="54" height="20" rx="4" class="badge-built"/><text x="1147" y="296" class="badge-txt" text-anchor="middle">BUILT</text>
+
+  <!-- Lane C: Learn -->
+  <rect x="10" y="328" width="1180" height="246" rx="8" class="lane"/>
+  <text x="24" y="352" class="lane-title">C  Learn: after the payer answers  (done once by hand from the history; next: make it continuous)</text>
+  <rect x="1086" y="338" width="88" height="20" rx="4" class="badge-once"/><text x="1130" y="352" class="badge-txt" text-anchor="middle">DONE ONCE</text>
+
+  <rect x="20" y="368" width="212" height="100" rx="6" class="data"/>
+  <text x="32" y="390" class="head">Remittance advice,</text>
+  <text x="32" y="407" class="head">payer letters</text>
+  <text x="32" y="427" class="txt">what the payer actually</text>
+  <text x="32" y="444" class="txt">said about each claim</text>
+
+  <rect x="257" y="368" width="212" height="100" rx="6" class="llm"/>
+  <text x="269" y="390" class="head">LLM reads them</text>
+  <text x="269" y="410" class="txt">free-text reasons →</text>
+  <text x="269" y="427" class="txt">denial code + reason</text>
+  <text x="269" y="456" class="small">ends "contact payer" (D99)</text>
+
+  <rect x="494" y="368" width="212" height="100" rx="6" class="code"/>
+  <text x="506" y="390" class="head">Monitoring</text>
+  <text x="506" y="410" class="txt">predicted vs actual, per</text>
+  <text x="506" y="427" class="txt">payer, every week</text>
+  <text x="506" y="456" class="small">drift → alert to the rules owner</text>
+
+  <rect x="731" y="368" width="212" height="100" rx="6" class="llm"/>
+  <text x="743" y="390" class="head">Rule discovery</text>
+  <text x="743" y="410" class="txt">unexplained denials →</text>
+  <text x="743" y="427" class="txt">proposed rule + quotes</text>
+  <text x="743" y="456" class="small">how Summit's rule was found</text>
+
+  <rect x="968" y="368" width="212" height="100" rx="6" class="code"/>
+  <text x="980" y="390" class="head">Data check</text>
+  <text x="980" y="410" class="txt">does the rule explain</text>
+  <text x="980" y="427" class="txt">past outcomes? since when?</text>
+  <text x="980" y="456" class="small">fail → not proposed</text>
+
+  <line x1="234" y1="418" x2="254" y2="418" class="arrow"/>
+  <line x1="471" y1="418" x2="491" y2="418" class="arrow"/>
+  <line x1="708" y1="418" x2="728" y2="418" class="arrow"/>
+  <line x1="945" y1="418" x2="965" y2="418" class="arrow"/>
+
+  <rect x="257" y="490" width="449" height="66" rx="6" class="llm"/>
+  <text x="269" y="512" class="head">Appeal drafts</text>
+  <text x="269" y="531" class="txt">for denials that happen anyway, from the payer's stated reason</text>
+  <text x="269" y="548" class="small">uses patient data: data-processing agreements first</text>
+  <line x1="363" y1="470" x2="363" y2="487" class="arrow"/>
+
+  <rect x="731" y="490" width="212" height="66" rx="6" class="human"/>
+  <text x="743" y="512" class="head">Biller edits and sends</text>
+  <text x="743" y="531" class="txt">a person signs every</text>
+  <text x="743" y="548" class="txt">appeal</text>
+  <line x1="708" y1="523" x2="728" y2="523" class="arrow"/>
+
+  <path d="M1074,470 L1074,600" class="arrow"/>
+  <text x="1084" y="530" class="small">proposal to</text>
+  <text x="1084" y="545" class="small">the rules owner</text>
+
+  <!-- Lane D: Maintain (built, small) -->
+  <rect x="10" y="604" width="1180" height="64" rx="8" class="lane-built"/>
+  <text x="24" y="630" class="lane-title">D  Maintain</text>
+  <text x="125" y="630" class="txt">bulletin → LLM drafts settings → code checks → impact replay → rules owner approves by name</text>
+  <text x="125" y="652" class="small">C's discoveries enter here and get the same checks and approval  ·  next: more documents, shared rule library (design 2)</text>
+  <rect x="1120" y="618" width="54" height="20" rx="4" class="badge-built"/><text x="1147" y="632" class="badge-txt" text-anchor="middle">BUILT</text>
+
+  <text x="20" y="700" class="txt"><tspan font-weight="700">Same principle in every lane:</tspan> code checks what is checkable, the LLM reads what is written, a person decides what matters.</text>
+  <text x="20" y="722" class="txt"><tspan font-weight="700">Order:</tspan> pilot B and D first → A once a live scheduling feed is connected → C once remittance data flows in.</text>
+</svg>

@@ -28,9 +28,9 @@
   </defs>
 
   <!-- Title and legend -->
-  <text x="20" y="34" class="title">claimcheck: design sketch</text>
-  <text x="20" y="56" class="subtitle">Pre-submission claim check for Exchange4Health billing teams (Resonance take-home, synthetic data)</text>
-  <g transform="translate(600,24)">
+  <text x="20" y="34" class="title">Design 2 of 3 · What is built: B Check and D Maintain</text>
+  <text x="20" y="56" class="subtitle">claimcheck: pre-submission claim check for Exchange4Health billing teams (synthetic data)</text>
+  <g transform="translate(640,45)">
     <rect x="0" y="0" width="16" height="14" class="code"/><text x="22" y="12" class="small">Plain code</text>
     <rect x="95" y="0" width="16" height="14" class="llm"/><text x="117" y="12" class="small">LLM</text>
     <rect x="155" y="0" width="16" height="14" class="human"/><text x="177" y="12" class="small">Person decides</text>
@@ -40,7 +40,7 @@
 
   <!-- Band 1: checking claims -->
   <rect x="10" y="72" width="1180" height="335" rx="8" class="band"/>
-  <text x="24" y="96" class="band-title">1  Checking claims  (every claim · plain code · no LLM · runs offline)</text>
+  <text x="24" y="96" class="band-title">B  Check: before submission  (every claim · plain code · no LLM · runs offline)</text>
 
   <rect x="20" y="110" width="210" height="122" rx="6" class="data"/>
   <text x="32" y="132" class="head">Synthetic data pack</text>
@@ -90,14 +90,10 @@
   <text x="972" y="309" class="txt">reviews flagged claims</text>
   <line x1="1070" y1="234" x2="1070" y2="249" class="arrow"/>
 
-  <!-- Next step A: the same engine, run at scheduling -->
-  <rect x="20" y="252" width="445" height="70" rx="6" class="next"/>
-  <text x="32" y="273" class="next-head">Alerts at scheduling</text>
-  <text x="410" y="273" class="next-tag">NEXT</text>
-  <text x="32" y="292" class="next-txt">auth nearly used up, visit not yet verified, weekend modifier</text>
-  <text x="32" y="309" class="next-txt">→ the coordinator fixes it before the visit, not after the denial</text>
-  <path d="M760,234 L760,287 L468,287" class="arrow-next"/>
-  <text x="572" y="280" class="small">same engine, run earlier</text>
+  <!-- Link to A (detailed in design 3) -->
+  <rect x="20" y="264" width="445" height="40" rx="20" class="next"/>
+  <text x="40" y="289" class="next-txt"><tspan font-weight="700">→ A Prevent</tspan>  the same engine, run at scheduling (design 3)</text>
+  <path d="M760,234 L760,284 L468,284" class="arrow-next"/>
 
   <!-- Next step B: inside the billing screen -->
   <rect x="960" y="334" width="220" height="64" rx="6" class="next"/>
@@ -122,7 +118,7 @@
 
   <!-- Band 2: keeping rules current -->
   <rect x="10" y="510" width="1180" height="260" rx="8" class="band"/>
-  <text x="24" y="534" class="band-title">2  Keeping the rules current  (the LLM proposes · code checks · a person decides)</text>
+  <text x="24" y="534" class="band-title">D  Maintain: keeping the rules current  (the LLM proposes · code checks · a person decides)</text>
 
   <rect x="20" y="550" width="210" height="122" rx="6" class="data"/>
   <text x="32" y="572" class="head">Payer document</text>
@@ -163,17 +159,30 @@
   <path d="M1070,548 L1070,460 L938,460" class="arrow"/>
   <text x="948" y="452" class="small">approved change</text>
 
-  <!-- Next step C: rule discovery feeds the same loop -->
-  <rect x="20" y="694" width="445" height="64" rx="6" class="next"/>
-  <text x="32" y="715" class="next-head">Rule discovery</text>
-  <text x="410" y="715" class="next-tag">NEXT</text>
-  <text x="32" y="733" class="next-txt">unexplained denials → LLM proposes a hidden rule → data</text>
-  <text x="32" y="749" class="next-txt">check → same approval (Summit's whole-hours rule, automated)</text>
-  <line x1="360" y1="692" x2="360" y2="675" class="arrow-next"/>
+  <!-- Next step in D: more documents -->
+  <rect x="20" y="694" width="210" height="64" rx="6" class="next"/>
+  <text x="32" y="715" class="next-head">More documents</text>
+  <text x="185" y="715" class="next-tag">NEXT</text>
+  <text x="32" y="733" class="next-txt">full contracts, manuals;</text>
+  <text x="32" y="749" class="next-txt">schema grows if needed</text>
+  <line x1="125" y1="692" x2="125" y2="675" class="arrow-next"/>
+
+  <!-- Link from C (detailed in design 3) -->
+  <rect x="255" y="706" width="445" height="40" rx="20" class="next"/>
+  <text x="275" y="731" class="next-txt"><tspan font-weight="700">← C Learn</tspan>  unexplained denials feed rule discovery (design 3)</text>
+  <line x1="360" y1="704" x2="360" y2="675" class="arrow-next"/>
+
+  <!-- Next step in D: shared library -->
+  <rect x="960" y="694" width="220" height="64" rx="6" class="next"/>
+  <text x="972" y="715" class="next-head">Shared rule library</text>
+  <text x="1135" y="715" class="next-tag">NEXT</text>
+  <text x="972" y="733" class="next-txt">approved once, used by every</text>
+  <text x="972" y="749" class="next-txt">agency that bills that payer</text>
+  <line x1="1070" y1="674" x2="1070" y2="691" class="arrow-next"/>
 
   <!-- Band 3: evidence and next steps -->
   <rect x="10" y="785" width="1180" height="175" rx="8" class="band"/>
-  <text x="24" y="809" class="band-title">3  Evidence and next steps</text>
+  <text x="24" y="809" class="band-title">Evidence and rollout</text>
 
   <rect x="20" y="822" width="575" height="126" rx="6" fill="#FFFFFF" stroke="#C9C6BF"/>
   <text x="32" y="844" class="head">How we know it works</text>
@@ -182,14 +191,10 @@
   <text x="32" y="906" class="txt">$86k of $92k denials flagged before submission; 1 false alarm ($38)</text>
   <text x="32" y="926" class="txt">LLM rule drafting: 4 of 4 documents right, about $0.13 in total</text>
 
-  <!-- Next step D: monitoring -->
-  <rect x="605" y="822" width="575" height="52" rx="6" class="next"/>
-  <text x="617" y="843" class="next-head">Monitoring</text>
-  <text x="1135" y="843" class="next-tag">NEXT</text>
-  <text x="617" y="862" class="next-txt">predicted vs actual per payer, weekly; drift → alert to the rules owner</text>
-
-  <rect x="605" y="882" width="575" height="66" rx="6" fill="#FFFFFF" stroke="#C9C6BF"/>
-  <text x="617" y="902" class="head">Rolling it out with the client</text>
-  <text x="617" y="921" class="txt">1. Shadow pilot: one agency × one payer on real data, against a baseline</text>
-  <text x="617" y="938" class="txt">2. A named rules owner per payer; bulletin → live rule within 48 hours</text>
+  <rect x="605" y="822" width="575" height="126" rx="6" fill="#FFFFFF" stroke="#C9C6BF"/>
+  <text x="617" y="844" class="head">Rolling it out with the client</text>
+  <text x="617" y="866" class="txt">1. Shadow pilot: one agency × one payer on real data, against a baseline</text>
+  <text x="617" y="886" class="txt">2. A named rules owner per payer; bulletin → live rule within 48 hours</text>
+  <text x="617" y="906" class="txt">3. Then A Prevent (needs a live scheduling feed) and C Learn (needs</text>
+  <text x="617" y="926" class="txt">    remittance data): design 3</text>
 </svg>

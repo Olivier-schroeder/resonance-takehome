@@ -317,6 +317,18 @@ reviewed PR, as this project was built).
   remittance advice, appeal drafts, contract reading, a shared rule library across agencies.
   The pilot and a named rules owner stay as text: they are rollout, not parts of the system.
 - Checked in the browser at full size for overlaps.
+- **Revised the same day into three parts** (Olivier's structure): (1) an overview of four
+  things the system can do along a claim's life (A prevent, B check, C learn, D maintain),
+  showing the focus on B and D; (2) the built design, renamed `design_2_built.svg`; (3) the
+  bigger picture for A and C. Claude's adjustments, agreed before building:
+  - no next step drawn twice: design 2 keeps only next steps inside B and D (billing screen,
+    more documents, shared rule library) and small "→ A" / "← C" links where the others
+    attach; A and C are detailed only in design 3;
+  - C is labelled "done once", not "not built": the learned priority order and Summit's
+    inferred rule already came from outcomes, offline and reviewed by a person;
+  - one visual rule across all three: fill colour = who does the work, dashed = not built.
+- Checked by script in the browser: no text overflows its box or overlaps other text or a
+  badge, in all three drawings.
 
 ## 2026-12-02 — Fix: one consistent unit figure for all unit fixes
 
