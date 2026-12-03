@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  check:
+  # Code quality: once is enough, the result does not depend on the system.
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,6 +16,38 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run mypy
+
+  # Everything a reviewer would run, on the three systems they might use,
+  # from a fresh checkout and without an API key.
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
       # Live API tests are never run in CI: no key, no spend.
       - run: uv run pytest -m "not live"
-      - run: uv run claimcheck quality  # exits 1 on any data-quality error
+      - name: README commands
+        run: |
+          uv run claimcheck quality   # exits 1 on any data-quality error
+          uv run claimcheck predict
+          uv run claimcheck evaluate
+          uv run claimcheck eval-drafting
+      - name: Outputs identical to the committed ones
+        run: git diff --exit-code
+      - name: Demo app starts and serves
+        run: |
+          STREAMLIT_SERVER_HEADLESS=true uv run claimcheck app > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8501/_stcore/health; then echo " app is up"; exit 0; fi
+            sleep 2
+          done
+          cat app.log
+          exit 1

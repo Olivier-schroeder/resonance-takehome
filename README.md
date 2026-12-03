@@ -45,6 +45,9 @@ the same principle.
 
 Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 and the exact library
 versions itself). No API key is needed to run anything below: the LLM's answers are saved.
+To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS and Linux, or
+`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` on Windows.
+Everything below is tested automatically on Linux, macOS and Windows on every change.
 On Windows, clone into a short folder such as `C:\dev\`: one file in the Anthropic library has
 a very long name, and a deep folder pushes its path past Windows' 260-character limit (imports
 then fail).
