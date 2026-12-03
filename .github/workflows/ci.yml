@@ -31,6 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false  # its clean-up step failed on macOS/Windows; speed is not the point here
       - run: uv sync --locked
       # Live API tests are never run in CI: no key, no spend.
       - run: uv run pytest -m "not live"
@@ -45,8 +47,13 @@ jobs:
       - name: Demo app starts and serves
         run: |
           STREAMLIT_SERVER_HEADLESS=true uv run claimcheck app > app.log 2>&1 &
+          app=$!
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8501/_stcore/health; then echo " app is up"; exit 0; fi
+            if curl -sf http://localhost:8501/_stcore/health; then
+              echo " app is up"
+              kill "$app" || true  # stop it, so nothing keeps running after the check
+              exit 0
+            fi
             sleep 2
           done
           cat app.log
