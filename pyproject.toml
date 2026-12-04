@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 claimcheck = "claimcheck.cli:app"
+shiftmatch = "shiftmatch.cli:app"
 
 [dependency-groups]
 dev = [
@@ -32,7 +33,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/claimcheck"]
+packages = ["src/claimcheck", "src/shiftmatch"]
 
 [tool.ruff]
 line-length = 100

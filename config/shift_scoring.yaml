@@ -1,0 +1,27 @@
+# Open-shift matching: agency policy (hard rules) and scoring weights (judgement calls).
+# Read by src/shiftmatch/config.py; unknown keys are rejected.
+
+policy:  # from data/raw/option2_open_shifts/README.md
+  max_distance_km: 25          # don't offer shifts further than this from the caregiver's home
+  travel_speed_kmh: 30         # travel between visits: distance at 30 km/h ...
+  travel_buffer_minutes: 10    # ... plus 10 minutes
+  skills_for_care_need:        # which caregiver skills may cover each care need
+    HHA: [HHA, CNA]
+    PCA: [PCA, HHA, CNA]
+
+scoring:
+  # Relative weights; the score is 100 x weighted mean of parts (each 0-1).
+  # Not fitted: caregiver_history only has 90-day totals, no offer-level outcomes.
+  weights:
+    continuity: 30           # visits to this patient in the last 12 months
+    acceptance: 20           # smoothed share of offers accepted (90 days)
+    no_shows: 15             # 1 = no no-shows; 0 = at or above max_no_show_rate
+    responsiveness: 10       # median response time vs time left before the shift
+    distance: 10             # 1 = next door; 0 = at max_distance_km
+    gender_preference: 10    # patient "prefers" a gender (1 = match or no preference)
+    hours_headroom: 5        # share of weekly hours still free after this shift
+  continuity_full_visits: 52       # this many visits (about weekly) counts as full continuity
+  acceptance_prior_strength: 10    # pseudo-offers at the pool's average acceptance rate
+  max_no_show_rate: 0.2            # no-shows per accepted offer that scores 0
+  response_cap_min_minutes: 30     # response-time scale = time until shift start,
+  response_cap_max_minutes: 240    # clamped to this range (240 when no call-out time given)

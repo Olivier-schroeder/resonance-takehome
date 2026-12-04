@@ -355,3 +355,40 @@ reviewed PR, as this project was built).
   "amendment 3" denial was a non-whole-hour claim, but 79 such claims were paid. Only then did
   splitting by date of service reveal the effective date (1 Jul 2026). A rule inferred from a
   single cross-tab would have been wrong.
+
+## 2026-12-04 — Option 2: open-shift caregiver ranking (`src/shiftmatch/`)
+
+- **What it does.** `rank_caregivers(data, patient_id, start, end, location=None)` returns
+  ranked candidates (score 0–100, score parts, flags) plus every excluded caregiver with each
+  rule they fail. `shiftmatch open-shifts` runs it for the 45 open shifts and writes
+  `reports/open_shift_rankings.csv` for a scheduler. Plain code only, no LLM: the policy is
+  crisp, and the only free text (38 availability notes) follows 3 templates that regex covers.
+- **Two stages.** Hard rules from the README policy remove caregivers (agency, active, not the
+  caller-out, not blocked, skill, certs valid on the day, language, required gender, ≤25 km,
+  declared availability, no clash incl. 30 km/h + 10 min travel, weekly hours). The rest are
+  scored on continuity with the patient (30), smoothed acceptance rate (20), no-shows (15),
+  responsiveness vs time until the shift (10), distance (10), preferred gender (10) and hours
+  headroom (5). Weights are in `config/shift_scoring.yaml`.
+- **Weights are judgement, not fitted.** `caregiver_history` has 90-day totals only, with no
+  offer-level outcomes, so there is nothing to validate a ranking against. Tests check
+  instead that every candidate meets policy (re-checked independently) and that the ordering
+  behaves (familiar, closer, preferred-gender caregivers rank higher).
+- **Data decisions.** Data copied to `data/raw/option2_open_shifts/`; the original folder is
+  kept. Any of PCA/HHA/CNA covers a PCA patient; HHA needs HHA or CNA (confirmed with the
+  user). Cert expiry dates come in two formats (ISO and US `MM/DD/YYYY`), and a cert expiring
+  on the shift day still counts as valid. Acceptance is smoothed toward the pool rate (10
+  pseudo-offers), so 1-of-1 doesn't beat 45-of-50.
+- **Caught: open shifts are still in the schedule.** All 45 called-out visits remain in
+  `schedule_week.csv` under the caregiver who called out. Left in, they would make those
+  caregivers look busy for the slot they just freed and count toward their weekly hours.
+  They are dropped on load, and a test asserts this.
+- **Caught: useless near misses.** The first version listed "other agency" and "doesn't speak
+  Mandarin" as near misses for unfilled shifts. Near misses are now limited to rules a
+  coordinator can negotiate (availability, clash, distance, hours); patient-safety rules never
+  count.
+- **Result: 35 of 45 shifts have at least one candidate.** For the other 10, nobody qualifies
+  because of language (Mandarin, Ukrainian), a required male caregiver (only 19 of 140 are
+  male), cert combinations (e.g. Dementia + Diabetic care), or every qualified caregiver
+  living more than 25 km away. These go to a coordinator, with near misses where any exist.
+- **Out of scope:** assigning one caregiver per shift. Shifts at the same time can share a top
+  candidate, and resolving that is the scheduler's job.
