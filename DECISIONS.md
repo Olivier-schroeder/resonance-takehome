@@ -356,6 +356,32 @@ reviewed PR, as this project was built).
   splitting by date of service reveal the effective date (1 Jul 2026). A rule inferred from a
   single cross-tab would have been wrong.
 
+## 2026-12-04 — Group case (option 2, open shifts): data cleaning
+
+Assessment-day group case, kept apart from the take-home code: package `src/shifts/`, raw data
+in `option2_open_shifts/` (never changed), clean tables in `option2_open_shifts/clean/`.
+
+- **Split of the work.** Cleaning → eligibility (hard rules: agency, status, skills,
+  certifications on the day, language, required gender, blocked caregivers, distance, clashes,
+  hours) → prediction (who will accept and fits best) → outreach. Eligibility hands prediction
+  the allowed candidates; prediction ranks them. Cleaning fixes formats only; no policy in it.
+- **Same conventions as the take-home:** read every CSV as text, parse explicitly, record every
+  change, quarantine instead of guessing, anti-join every ID.
+- **Availability notes parsed with three regex templates, not the LLM.** The 38 notes follow
+  exactly three templates; plain code covers all of them, is exact and testable. A note that
+  matches none is quarantined (that caregiver then has no availability), not interpreted.
+  Corrects my own first suggestion to use an LLM for the notes.
+- **Every open shift is also a row in `schedule_week`**, under the caregiver who called out.
+  Flagged as `is_open_shift`, so eligibility doesn't treat that slot as busy.
+- **Certifications as a long table** (caregiver × certification × expiry date), so "valid on
+  the day of the shift" is one filter. 15 had already expired by 30 Nov; 1 expires within the
+  two shift days. Whether a cert expiring on the shift's day counts as valid is eligibility's
+  call.
+- **`call_out_reason` is kept as written** ("sick kid" and "Childcare" stay distinct): merging
+  them is interpretation, and nothing downstream needs it.
+- Result on the real data: no errors, nothing quarantined. 27 tests (parsers, toy pipeline,
+  real data).
+
 ## 2026-12-04 — Option 2: open-shift caregiver ranking (`src/shiftmatch/`)
 
 - **What it does.** `rank_caregivers(data, patient_id, start, end, location=None)` returns

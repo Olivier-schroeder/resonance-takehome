@@ -33,7 +33,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/claimcheck", "src/shiftmatch"]
+packages = ["src/claimcheck", "src/shifts", "src/shiftmatch"]
 
 [tool.ruff]
 line-length = 100
