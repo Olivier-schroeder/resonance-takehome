@@ -1,6 +1,6 @@
 # Runs before every commit (lecture 2: pre-commit hooks). CI runs the same checks on push.
 # data/raw is excluded: the raw data is immutable and must not be "fixed" by any hook.
-exclude: ^data/raw/
+exclude: ^(data/raw/|option2_open_shifts/[^/]+\.csv$)
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
