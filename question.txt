@@ -1,0 +1,4 @@
+an autonomous shift-schedulign feature built into the home care system of record. today, when a caregiver calls out, a coordinator phones arounds or sends a broadcast text, or a bold-on tool alerts a human and stops. this feature would detect the open shift, rank caregivers on fit with both the shift and the patient, and contact them in the app or by phone unitl the shift is filled. 
+it escalates to a human only by exception 
+
+who benefits: agencies, who deliver more of the vicits they are authorised to provide, at any hour with less coordinator time per shiftthey can also accept referrals they'd previously have turned down
