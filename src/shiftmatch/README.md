@@ -30,6 +30,23 @@ ranking = rank_caregivers(
 # For a row of open_shifts.csv, rank_open_shift(data, shift) sets exclude and now for you.
 ```
 
+## How it fits with `shifts` and the web app
+
+```
+shifts.clean -> shifts.eligibility (who may cover) -> shiftmatch (score, rank, explain)
+```
+
+- `shiftmatch.pipeline.rank_all()` runs this chain for every open shift. The web app's
+  **Open shifts** tab (`uv run claimcheck app`) and `shiftmatch open-shifts` both use it, so
+  they always show the same ranking.
+- `shifts.eligibility` decides who may cover. `shiftmatch` scores only those caregivers. Its
+  own rules then serve only to say *why* everyone else is excluded, and to find near misses.
+- Any caregiver the two rule sets disagree on is listed in `ranking.disagreements`. The app
+  shows a warning and the CLI prints one; a disagreement is never resolved silently. On the
+  current data they agree on all 45 shifts (`tests/test_shiftmatch_real.py`).
+- To use your own eligibility step, pass `allowed=frozenset({...})` to `rank_caregivers` or
+  `rank_open_shift`.
+
 ## Inputs
 
 | Argument | Required | Meaning |
@@ -40,6 +57,7 @@ ranking = rank_caregivers(
 | `exclude` | no | Caregivers never to offer, e.g. the one who called out. |
 | `now` | no | When the shift became open. If given, a slow replier scores lower when the shift is soon. |
 | `settings` | no | Overrides `config/shift_scoring.yaml` (e.g. for tests). |
+| `allowed` | no | Caregivers an upstream eligibility step allows. If omitted, shiftmatch's own rules decide. |
 
 ## Output: `Ranking`
 
@@ -57,6 +75,10 @@ ordered by caregiver ID, so the order is stable.
 
 **`ranking.excluded`**: everyone else. `rules` holds the names of the rules they fail and
 `reasons` the readable details (one per rule). Every failed rule is listed, not just the first.
+
+**`ranking.disagreements`**: caregivers on whom the upstream `allowed` list and shiftmatch's
+rules disagree (always empty when `allowed` isn't given). Excluded caregivers that only the
+upstream step rejected appear with rule `upstream`.
 
 **`ranking.near_misses()`**: excluded caregivers who fail exactly one *negotiable* rule
 (`availability`, `schedule`, `distance` or `hours`). When `candidates` is empty, these are the
@@ -148,5 +170,6 @@ that alters coverage makes that test fail, and you update it on purpose.
 | `eligibility.py` | Hard rules; `check()` returns every failure |
 | `score.py` | Score parts and the weighted total |
 | `rank.py` | `rank_caregivers`, `rank_open_shift`, `Ranking.near_misses` |
+| `pipeline.py` | `rank_all`: `shifts` cleaning and eligibility, then shiftmatch ranking |
 | `cli.py` | `shiftmatch rank` and `shiftmatch open-shifts` |
 | `config.py` | Strict schema for `config/shift_scoring.yaml` |

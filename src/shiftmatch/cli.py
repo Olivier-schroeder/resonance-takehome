@@ -10,7 +10,8 @@ import polars as pl
 import typer
 
 from shiftmatch.load import at, load
-from shiftmatch.rank import Ranking, rank_caregivers, rank_open_shift
+from shiftmatch.pipeline import rank_all
+from shiftmatch.rank import Ranking, rank_caregivers
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 
@@ -53,12 +54,13 @@ def open_shifts(
     out: Path = Path("reports/open_shift_rankings.csv"),
     top: int = 5,
 ) -> None:
-    """Rank caregivers for every open shift; write all candidates (long format) to a CSV."""
-    data = load()
+    """Rank every open shift (shifts.eligibility filters, shiftmatch scores) into a CSV."""
+    results = rank_all()
     rows: list[dict[str, object]] = []
     unfilled = []
-    for shift in data.open_shifts:
-        ranking = rank_open_shift(data, shift)
+    for shift, ranking in results:
+        if ranking.disagreements:
+            typer.echo(f"  WARNING: eligibility rules disagree on {ranking.disagreements}")
         typer.echo(
             f"{shift.shift_id} {shift.patient_id} {shift.start:%a %H:%M}-{shift.end:%H:%M}: "
             f"{len(ranking.candidates)} candidates"
@@ -90,8 +92,8 @@ def open_shifts(
             )
     out.parent.mkdir(parents=True, exist_ok=True)
     pl.DataFrame(rows, infer_schema_length=None).write_csv(out)
-    covered = len(data.open_shifts) - len(unfilled)
-    typer.echo(f"\n{covered}/{len(data.open_shifts)} open shifts have at least one candidate.")
+    covered = len(results) - len(unfilled)
+    typer.echo(f"\n{covered}/{len(results)} open shifts have at least one candidate.")
     if unfilled:
         typer.echo(f"No one suitable: {', '.join(unfilled)}")
     typer.echo(f"Wrote {out}")

@@ -1,11 +1,13 @@
 """Demo app: `uv run claimcheck app` (Streamlit).
 
-Four screens, one per user:
+Five screens, one per user:
 - Claims to check  (billing specialist): what will be denied, why, how to fix it
 - Rule updates     (rules owner): LLM drafts a change from a payer document, code checks it,
                    a person approves it
 - How well it works (manager / reviewer): the evaluation reports
 - Data quality     (analyst): what cleaning changed and what was found
+- Open shifts      (scheduling coordinator, option 2 group case): who to offer each called-out
+                   shift to, best first (`shifts` filters, `shiftmatch` scores)
 
 The app only displays and triggers existing functions; all logic lives in the package.
 """
@@ -26,6 +28,10 @@ from claimcheck.evaluate import FIXABLE
 from claimcheck.ingest import RAW_DIR, load_raw
 from claimcheck.prepare import claim_stream
 from claimcheck.rules import RULES_PATH, load_rules
+from shiftmatch.load import Data, OpenShift
+from shiftmatch.load import load as load_shift_data
+from shiftmatch.pipeline import rank_all
+from shiftmatch.rank import Ranking
 
 PROJECT_DIR = RAW_DIR.parents[1]
 REPORTS_DIR = PROJECT_DIR / "reports"
@@ -296,6 +302,148 @@ def report(name: str, command: str) -> None:
         st.info(f"Report not generated yet: run `uv run claimcheck {command}`.")
 
 
+# --- Screen 5: open shifts ------------------------------------------------------------------
+
+
+@st.cache_resource(show_spinner="Ranking caregivers for the open shifts...")
+def open_shift_results() -> tuple[Data, list[tuple[OpenShift, Ranking]]]:
+    """Read-only after loading, so cached as a resource (no copy per rerun)."""
+    data = load_shift_data()
+    return data, rank_all(data)
+
+
+def shifts_screen() -> None:
+    data, results = open_shift_results()
+    filled = sum(1 for _, r in results if r.candidates)
+
+    st.subheader("Open shifts: who to offer each one to")
+    st.caption(
+        "Agency rules decide who may cover (shifts.eligibility); the score ranks them on "
+        "continuity with the patient, reliability, reply speed, distance, preferred gender and "
+        "spare hours. Plain code, no LLM."
+    )
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Open shifts", f"{len(results)}", help="Call-outs on Mon 30 Nov and Tue 1 Dec")
+    c2.metric("With candidates", f"{filled}", help="At least one caregiver meets every rule")
+    c3.metric(
+        "Need a coordinator",
+        f"{len(results) - filled}",
+        help="Nobody meets every agency rule: escalate, with near misses where there are any",
+    )
+    disagree = [s.shift_id for s, r in results if r.disagreements]
+    if disagree:
+        st.warning(f"The two eligibility rule sets disagree on {', '.join(disagree)}: check.")
+
+    overview = pl.DataFrame(
+        [
+            {
+                "Shift": s.shift_id,
+                "Patient": s.patient_id,
+                "When": f"{s.start:%a %d %b %H:%M}-{s.end:%H:%M}",
+                "Call-out reason": s.call_out_reason,
+                "Candidates": len(r.candidates),
+                "Top caregiver": r.candidates[0].name if r.candidates else "nobody suitable",
+                "Top score": r.candidates[0].score if r.candidates else None,
+            }
+            for s, r in results
+        ]
+    )
+    st.caption(f"{len(results)} shifts. Click a row to see the ranked caregivers.")
+    event = st.dataframe(
+        overview,
+        hide_index=True,
+        width="stretch",
+        height=320,
+        on_select="rerun",
+        selection_mode="single-row",
+        key="shifts_table",
+        column_config={"Top score": st.column_config.NumberColumn(format="%.1f")},
+    )
+    rows = event.selection.rows if event else []
+    shift, ranking = results[rows[0] if rows else 0]
+    shift_detail(shift, ranking, data)
+
+
+def shift_detail(shift: OpenShift, ranking: Ranking, data: Data) -> None:
+    p = data.patients[shift.patient_id]
+    st.divider()
+    needs = [p.care_needs, p.language, *sorted(p.required_certifications)]
+    if p.gender_rule != "none":
+        needs.append(f"{p.gender_rule} {p.gender}")
+    st.markdown(
+        f"**{shift.shift_id}** · patient {p.patient_id} · "
+        f"{shift.start:%a %d %b %H:%M}-{shift.end:%H:%M} · {' · '.join(needs)}"
+    )
+    st.caption(
+        f"{shift.original_caregiver_id} called out at {shift.reported_at:%a %H:%M} "
+        f"({shift.call_out_reason})."
+    )
+
+    if ranking.candidates:
+        st.success(f"Offer in this order: {len(ranking.candidates)} caregivers meet every rule.")
+        table = pl.DataFrame(
+            [
+                {
+                    "Rank": i,
+                    "Caregiver": c.caregiver_id,
+                    "Name": c.name,
+                    "Score": c.score,
+                    "Visits to patient": c.visits_together,
+                    "km": c.distance_km,
+                    "Flags": ", ".join(f.replace("_", " ") for f in c.flags),
+                    **{k.replace("_", " ").capitalize(): v for k, v in c.parts.items()},
+                }
+                for i, c in enumerate(ranking.candidates, 1)
+            ]
+        )
+        st.dataframe(
+            table,
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Score": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.1f")
+            },
+        )
+        st.caption(
+            "Score parts are 0-1. 'needs overtime approval': a coordinator must approve before "
+            "the offer goes out. 'text first': the caregiver asked to be texted, not called."
+        )
+    else:
+        st.error("Nobody meets every agency rule: escalate to a coordinator.")
+        misses = ranking.near_misses()
+        if misses:
+            st.markdown("**Near misses** (fail one rule a coordinator could work around):")
+            st.dataframe(
+                pl.DataFrame(
+                    {
+                        "Caregiver": [e.caregiver_id for e in misses],
+                        "Name": [data.caregivers[e.caregiver_id].name for e in misses],
+                        "Only blocker": [e.reasons[0] for e in misses],
+                    }
+                ),
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.caption(
+                "No near misses: everyone fails a rule that protects the patient (language, "
+                "gender, skill, certification) or agency policy."
+            )
+
+    with st.expander(f"Why the other {len(ranking.excluded)} caregivers are excluded"):
+        st.dataframe(
+            pl.DataFrame(
+                {
+                    "Caregiver": [e.caregiver_id for e in ranking.excluded],
+                    "Name": [data.caregivers[e.caregiver_id].name for e in ranking.excluded],
+                    "Reasons": ["; ".join(e.reasons) for e in ranking.excluded],
+                }
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+
+
 def main() -> None:
     st.set_page_config(page_title="claimcheck", layout="wide")
     st.title("claimcheck: pre-submission claim check")
@@ -303,7 +451,9 @@ def main() -> None:
         "Exchange4Health case (synthetic data). Payer rules are checked by plain code; an LLM "
         "only drafts rule updates, which a person approves."
     )
-    tabs = st.tabs(["Claims to check", "Rule updates", "How well it works", "Data quality"])
+    tabs = st.tabs(
+        ["Claims to check", "Rule updates", "How well it works", "Data quality", "Open shifts"]
+    )
     with tabs[0]:
         claims_screen()
     with tabs[1]:
@@ -314,6 +464,8 @@ def main() -> None:
         report("rule_drafting_eval.md", "eval-drafting")
     with tabs[3]:
         report("data_quality.md", "quality")
+    with tabs[4]:
+        shifts_screen()
 
 
 main()

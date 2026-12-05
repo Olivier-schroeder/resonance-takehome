@@ -96,3 +96,17 @@ def test_ties_broken_by_id() -> None:
     d = data(twins, [patient()])
     ranking = rank_caregivers(d, "P1", dt.datetime(2026, 11, 30, 7), dt.datetime(2026, 11, 30, 10))
     assert [c.caregiver_id for c in ranking.candidates] == ["C2", "C5", "C9"]
+
+
+def test_upstream_eligibility_decides_and_disagreements_are_reported() -> None:
+    ok = caregiver(caregiver_id="C2")
+    too_far = caregiver(caregiver_id="C3", home=north(30))
+    d = data([ok, too_far], [patient()])
+    # Upstream allows C3 (shiftmatch says too far) and drops C2 (shiftmatch says fine).
+    ranking = rank_caregivers(d, "P1", at("07:00"), at("10:30"), allowed=frozenset({"C3"}))
+    assert [c.caregiver_id for c in ranking.candidates] == ["C3"]
+    assert [e.rules for e in ranking.excluded] == [["upstream"]]
+    assert ranking.disagreements == ["C2", "C3"]
+    # Agreeing upstream list: no disagreements.
+    agree = rank_caregivers(d, "P1", at("07:00"), at("10:30"), allowed=frozenset({"C2"}))
+    assert agree.disagreements == []

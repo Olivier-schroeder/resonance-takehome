@@ -71,3 +71,13 @@ def test_rare_languages_only_get_speakers(language: str) -> None:
         if d.patients[s.patient_id].language == language:
             for c in rankings[s.shift_id].candidates:
                 assert language in d.caregivers[c.caregiver_id].languages
+
+
+def test_pipeline_rules_agree_and_match_shiftmatch_alone() -> None:
+    """shifts.eligibility (the pipeline's filter) and shiftmatch's rules pick the same people."""
+    from shiftmatch.pipeline import rank_all
+
+    d, alone = real()
+    for s, r in rank_all(d):
+        assert r.disagreements == [], s.shift_id
+        assert r.candidates == alone[s.shift_id].candidates, s.shift_id

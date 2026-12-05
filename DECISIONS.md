@@ -418,3 +418,20 @@ in `option2_open_shifts/` (never changed), clean tables in `option2_open_shifts/
   living more than 25 km away. These go to a coordinator, with near misses where any exist.
 - **Out of scope:** assigning one caregiver per shift. Shifts at the same time can share a top
   candidate, and resolving that is the scheduler's job.
+
+## 2026-12-04 — Open shifts in the web app: `shifts` filters, `shiftmatch` scores
+
+- **One pipeline.** `shifts.clean` → `shifts.eligibility` → `shiftmatch` score and rank
+  (`shiftmatch/pipeline.py`). The app's new **Open shifts** tab and `shiftmatch open-shifts`
+  both call it. The group's eligibility step decides who may cover; shiftmatch's own rules
+  now only explain exclusions and find near misses.
+- **Placed as a tab in the claimcheck app** (the user's choice), even though the cleaning
+  entry keeps the group case apart. It is the last tab, so the claimcheck screens and their
+  tests are unchanged apart from the tab list.
+- **Two copies of the rules, checked against each other.** Rather than trusting either copy,
+  `rank_caregivers(allowed=...)` reports every caregiver the two disagree on. The app warns
+  and the CLI prints them. On the real data both pick the same 150 (shift, caregiver) pairs,
+  and a test pins that.
+- **Caught: stale report.** `reports/open_shift_rankings.csv` had been written before near
+  misses were narrowed to negotiable rules, so it still listed e.g. "doesn't speak Mandarin".
+  Regenerated. The ranked rows were identical; only the near-miss notes changed.

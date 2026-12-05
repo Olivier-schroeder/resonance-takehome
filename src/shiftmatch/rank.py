@@ -3,11 +3,15 @@
 ranking = rank_caregivers(data, "P00026", start, end)
 ranking.candidates  # best first: caregiver, score 0-100, score parts, flags
 ranking.excluded    # everyone else, with every hard rule they fail
+
+Who may cover can also be decided upstream (`allowed`, e.g. from `shifts.eligibility`): then
+shiftmatch only scores those, and its own rules just explain the exclusions. Any caregiver
+the two disagree on is listed in `ranking.disagreements`, never silently resolved.
 """
 
 import datetime as dt
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from shiftmatch.config import Settings, load_settings
 from shiftmatch.eligibility import NEGOTIABLE_RULES, Shift, check
@@ -37,6 +41,7 @@ class Excluded:
 class Ranking:
     candidates: list[Candidate]
     excluded: list[Excluded]
+    disagreements: list[str] = field(default_factory=list)  # upstream vs shiftmatch rules
 
     def near_misses(self) -> list[Excluded]:
         """Caregivers who fail exactly one rule a coordinator could work around
@@ -59,8 +64,13 @@ def rank_caregivers(
     exclude: frozenset[str] = frozenset(),
     now: dt.datetime | None = None,
     settings: Settings | None = None,
+    allowed: frozenset[str] | None = None,
 ) -> Ranking:
-    """Rank every caregiver for a visit; `location` defaults to the patient's home."""
+    """Rank caregivers for a visit; `location` defaults to the patient's home.
+
+    `allowed`: caregivers an upstream eligibility step says may cover. If None, shiftmatch's
+    own hard rules decide.
+    """
     settings = settings or load_settings()
     patient = data.patients[patient_id]
     shift = Shift(patient, start, end, location or patient.home, exclude)
@@ -71,12 +81,17 @@ def rank_caregivers(
     homes = {pid: p.home for pid, p in data.patients.items()}
     pool_rate = pool_acceptance_rate(data)
 
-    candidates, excluded = [], []
+    candidates, excluded, disagreements = [], [], []
     for cg in data.caregivers.values():
         chk = check(cg, shift, visits_by_cg[cg.caregiver_id], homes, settings.policy)
-        if chk.failures:
-            rules = [rule for rule, _ in chk.failures]
-            reasons = [detail for _, detail in chk.failures]
+        passes = not chk.failures
+        may_cover = passes if allowed is None else cg.caregiver_id in allowed
+        if may_cover != passes:
+            disagreements.append(cg.caregiver_id)
+        if not may_cover:
+            failures = chk.failures or [("upstream", "excluded by the eligibility step")]
+            rules = [rule for rule, _ in failures]
+            reasons = [detail for _, detail in failures]
             excluded.append(Excluded(cg.caregiver_id, rules, reasons))
             continue
         together = data.visit_counts.get((cg.caregiver_id, patient_id), 0)
@@ -101,10 +116,15 @@ def rank_caregivers(
             )
         )
     candidates.sort(key=lambda c: (-c.score, c.caregiver_id))  # id breaks ties: deterministic
-    return Ranking(candidates, excluded)
+    return Ranking(candidates, excluded, disagreements)
 
 
-def rank_open_shift(data: Data, shift: OpenShift, settings: Settings | None = None) -> Ranking:
+def rank_open_shift(
+    data: Data,
+    shift: OpenShift,
+    settings: Settings | None = None,
+    allowed: frozenset[str] | None = None,
+) -> Ranking:
     """An open shift: exclude whoever called out; urgency measured from the call-out time."""
     return rank_caregivers(
         data,
@@ -114,4 +134,5 @@ def rank_open_shift(data: Data, shift: OpenShift, settings: Settings | None = No
         exclude=frozenset({shift.original_caregiver_id}),
         now=shift.reported_at,
         settings=settings,
+        allowed=allowed,
     )
